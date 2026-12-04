@@ -274,7 +274,7 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
       { plugin_field: 'x' } if self.class.on
     end
 
-    %w[form_details show_details tooltip calendar_event].each do |hook|
+    %w[form_details show_details tooltip tooltip_actions calendar_event].each do |hook|
       define_method("view_customer_appointments_#{hook}") do |_context = {}|
         self.class.on ? "<span class=\"plugin-#{hook.dasherize}\"></span>".html_safe : ''
       end
@@ -317,6 +317,21 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     get '/issues/calendar', params: { year: 2026, month: 11 }
     assert_select '.plugin-calendar-event'
     assert_select '.plugin-tooltip'
+    assert_select '.tip .buttons .plugin-tooltip-actions'
+  ensure
+    PluginFieldListener.on = false
+  end
+
+  def test_tooltip_actions_show_without_open_appointment
+    PluginFieldListener.on = true
+    login(:view_customer_appointments)
+    get '/issues/calendar', params: { year: 2026, month: 11 }
+    assert_select '.tip .buttons .plugin-tooltip-actions'
+    assert_select '.tip .buttons a.icon-edit', 0
+
+    PluginFieldListener.on = false
+    get '/issues/calendar', params: { year: 2026, month: 11 }
+    assert_select '.tip .buttons', 0
   ensure
     PluginFieldListener.on = false
   end

@@ -61,6 +61,7 @@ View|:view_customer_appointments_show_details, { appointment: } | Attributes on 
 View|:view_customer_appointments_show_contextual, { appointment: } | Links in the appointment page's top-right actions (e.g. redmine_qbo_tickets' Print key ticket)
 View|:view_customer_appointments_list_header, { list: } / :view_customer_appointments_list_row, { list:, appointment: } | A column (`<th>` / `<td>`) in the appointment lists; `list` is `:index`, `:history` or `:my_page`
 View|:view_customer_appointments_tooltip, { appointment: } | Rows (`<tr>`) in the calendar's appointment tooltip
+View|:view_customer_appointments_tooltip_actions, { appointment: } | Links beside Open Appointment at the bottom of the calendar's appointment tooltip (e.g. redmine_qbo_tickets' Print key ticket)
 View|:view_customer_appointments_calendar_event, { appointment: } | Details under the customer on the calendar (start each with `<br/>`)
 View|:show_customer_appointment, { appointment: } | Anything at the bottom of the appointment page
 

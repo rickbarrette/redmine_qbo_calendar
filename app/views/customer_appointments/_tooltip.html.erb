@@ -102,8 +102,12 @@
 
 <hr>
 
-<% if local_assigns.fetch(:can_edit) { User.current.allowed_to?(:edit_customer_appointments, nil, global: true) } %>
+<%# Other plugins' links beside Open Appointment (e.g. redmine_qbo_tickets' Print key ticket) %>
+<% actions = call_hook(:view_customer_appointments_tooltip_actions, appointment: appointment) %>
+<% can_open = local_assigns.fetch(:can_edit) { User.current.allowed_to?(:edit_customer_appointments, nil, global: true) } %>
+<% if can_open || actions.present? %>
   <p class="buttons">
-    <%= link_to l(:label_open_appointment), customer_appointment_path(appointment), class: "icon icon-edit" %>
+    <%= actions %>
+    <%= link_to l(:label_open_appointment), customer_appointment_path(appointment), class: "icon icon-edit" if can_open %>
   </p>
 <% end %>

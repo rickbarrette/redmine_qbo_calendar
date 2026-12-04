@@ -22,6 +22,13 @@ document.addEventListener('DOMContentLoaded', function() {
       clickedBlock.classList.toggle('open');
     }
   });
+
+  // A link in a tooltip that opens a dialog (data-remote, e.g. another plugin's Print key ticket) closes the
+  // tooltip, which would cover the dialog. Caught on the way down: rails-ujs stops remote clicks from bubbling.
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('.appointment-block .tip a[data-remote]');
+    if (link) link.closest('.appointment-block').classList.remove('open');
+  }, true);
 });
 
 (function() {
