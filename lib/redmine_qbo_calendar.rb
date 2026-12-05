@@ -45,6 +45,7 @@ module RedmineQboCalendar
     RedmineQboCalendar::Hooks::CustomerActionsHookListener
     RedmineQboCalendar::Hooks::CustomerShowHookListener
     RedmineQboCalendar::Hooks::BillingHookListener
+    RedmineQboCalendar::Hooks::DocsHookListener
 
     Rails.configuration.to_prepare do
       ApplicationController.prepend_view_path( File.expand_path("app/views", __dir__) )
