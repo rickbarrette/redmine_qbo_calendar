@@ -8,7 +8,7 @@ This plugin allows for adding customer appointment capability to the Redmine cal
 
 ## Staff guide
 
-A how-to guide for shop staff is in [doc/](doc/). With a redmine_qbo newer than 2026.12.0, redmine_qbo's `{{qbo_doc_index}}` wiki macro lists its pages with redmine_qbo's own, and each opens in the project's wiki.
+A how-to guide for shop staff is in [doc/](doc/). redmine_qbo's `{{qbo_doc_index}}` wiki macro lists its pages with redmine_qbo's own, and each opens in the project's wiki.
 
 ## Requirements
 
