@@ -106,7 +106,7 @@
       </span>
     <% end %>
     <span class="status-key-badge status-call-out" style="padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600;">
-      <i class="fa-solid fa-user-slash"></i> <%= l(:label_call_out) %>
+      <%= sprite_icon('qbo-user-off', l(:label_call_out), plugin: :redmine_qbo_calendar) %>
     </span>
   </div>
 <% end %>
@@ -118,10 +118,10 @@
   <div class="monthly-totals" style="margin-right: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 0.95em; color: #444;">
     <strong><%= l(:label_month_total, month: month_name(calendar.month), default: "#{month_name(calendar.month)} total") %>:</strong>
     <span class="monthly-hours-total" title="<%= l(:label_estimated_hours, default: 'Estimated hours') %>">
-      <i class="fa-regular fa-clock"></i> <strong><%= monthly_total_hours.round(1) %>h</strong>
+      <%= sprite_icon('time') %> <strong><%= monthly_total_hours.round(1) %>h</strong>
     </span>
     <span class="monthly-appointments-total" title="<%= l(:label_appointments) %>">
-      <i class="fa-regular fa-calendar-check"></i> <strong><%= monthly_appointment_count %></strong> <%= l(:label_appointments).downcase %>
+      <%= sprite_icon('qbo-calendar-check', plugin: :redmine_qbo_calendar) %> <strong><%= monthly_appointment_count %></strong> <%= l(:label_appointments).downcase %>
     </span>
   </div>
 
@@ -131,16 +131,14 @@
             class="button-small" 
             style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; font-size: 0.9em; padding: 4px 10px; border-radius: 3px;"
             title="<%= l(:label_today) %>">
-      <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
-      <%= l(:label_today) %>
+      <%= sprite_icon('qbo-calendar-check', l(:label_today), plugin: :redmine_qbo_calendar) %>
     </button>
   <% else %>
     <%= link_to url_for(request.query_parameters.merge(year: today.year, month: today.month)), 
                 class: 'button-small', 
                 style: 'display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 600; font-size: 0.9em; padding: 4px 10px; border-radius: 3px;',
                 title: l(:label_today) do %>
-      <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
-      <%= l(:label_today) %>
+      <%= sprite_icon('qbo-calendar-check', l(:label_today), plugin: :redmine_qbo_calendar) %>
     <% end %>
   <% end %>
 
@@ -283,7 +281,7 @@
                               title: l(:label_appointment_new, default: 'New Appointment') %>
                   <%= link_to new_customer_appointment_path(start_date: day, event_type: CustomerAppointment::CALL_OUT),
                               class: 'calendar-add-call-out', title: l(:label_new_call_out) do %>
-                    <i class="fa-solid fa-user-slash"></i>
+                    <%= sprite_icon('qbo-user-off', plugin: :redmine_qbo_calendar) %>
                   <% end %>
                 <% end %>
               </span>
@@ -302,10 +300,7 @@
           <%# Render Holiday Name Badge if it's a holiday %>
           <% if is_custom_holiday %>
             <div class="holiday-badge">
-              <span class="fa-stack fa-lg">
-                <i class="fas fa-calendar fa-stack-1x"></i>
-                <i class="fas fa-slash fa-stack-2x" style="color:Tomato"></i>
-              </span>
+              <%= sprite_icon('qbo-calendar-off', plugin: :redmine_qbo_calendar, css_class: 'holiday-icon') %>
               <span class="holiday-name"><%= current_holiday.name %></span>
             </div>
           <% end %>

@@ -625,4 +625,11 @@ ul.cal .day-num-right { display: inline-flex; align-items: center; justify-self:
 ul.cal .hours-total { font-weight: bold; color: #555; }
 ul.cal .holiday-badge { background-color: #f2dede; color: #a94442; padding: 3px 6px; border-radius: 3px; font-size: 0.8em;
   font-weight: bold; margin-bottom: 4px; border: 1px solid #ebccd1; display: flex; align-items: center; gap: 4px; }
+ul.cal .holiday-badge .holiday-icon { flex-shrink: 0; stroke: tomato; }
 ul.cal .holiday-badge .holiday-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Icons sitting inline in text (month totals, call-out labels) */
+.monthly-totals .icon-svg,
+.status-call-out .icon-svg,
+.appointment-call-out-label .icon-svg,
+.appointment-history-icon .icon-svg { vertical-align: text-bottom; }

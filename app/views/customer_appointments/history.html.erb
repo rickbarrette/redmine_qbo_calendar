@@ -1,13 +1,13 @@
 <div class="contextual">
-  <%= link_to issues_calendar_path do %>
-    <i class="fa-regular fa-calendar-days"></i> <%= l(:button_calendar) %>
+  <%= link_to issues_calendar_path, class: 'icon' do %>
+    <%= sprite_icon('qbo-calendar-event', l(:button_calendar), plugin: :redmine_qbo_calendar) %>
   <% end %>
-  <%= link_to customer_appointments_path do %>
-    <i class="fa-regular fa-clock"></i> <%= l(:label_appointments) %>
+  <%= link_to customer_appointments_path, class: 'icon' do %>
+    <%= sprite_icon('time', l(:label_appointments)) %>
   <% end %>
   <% if @customer %>
-    <%= link_to @customer do %>
-      <i class="fa-regular fa-user"></i> <%= l(:label_customer) %>
+    <%= link_to @customer, class: 'icon' do %>
+      <%= sprite_icon('user', l(:label_customer)) %>
     <% end %>
   <% end %>
 </div>

@@ -1,17 +1,17 @@
 <h2><%= l(:title_customer_appointments) %></h2>
 
 <div class="contextual">
-  <%= link_to issues_calendar_path do %>
-    <i class="fa-regular fa-calendar-days"></i> <%= l(:button_calendar) %>
+  <%= link_to issues_calendar_path, class: 'icon' do %>
+    <%= sprite_icon('qbo-calendar-event', l(:button_calendar), plugin: :redmine_qbo_calendar) %>
   <% end %>
 
-  <%= link_to history_customer_appointments_path do %>
-    <i class="fa-solid fa-clock-rotate-left"></i> <%= l(:label_appointment_history) %>
+  <%= link_to history_customer_appointments_path, class: 'icon' do %>
+    <%= sprite_icon('history', l(:label_appointment_history)) %>
   <% end %>
 
   <% if User.current.allowed_to?(:add_customer_appointments, nil, global: true) %>
-    <%= link_to new_customer_appointment_path do %>
-      <i class="fa-regular fa-pen-to-square"></i> <%= l(:button_add) %>
+    <%= link_to new_customer_appointment_path, class: 'icon' do %>
+      <%= sprite_icon('add', l(:button_add)) %>
     <% end %>
   <% end %>
 

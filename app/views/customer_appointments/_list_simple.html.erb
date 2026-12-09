@@ -31,9 +31,8 @@
 
   <% if past_count.to_i > 0 %>
     <p class="appointment-history-link">
-      <%= link_to history_customer_appointments_path(customer_id: customer.id) do %>
-        <i class="fa-solid fa-clock-rotate-left"></i>
-        <%= l(:label_view_past_appointments, count: past_count) %>
+      <%= link_to history_customer_appointments_path(customer_id: customer.id), class: 'icon' do %>
+        <%= sprite_icon('history', l(:label_view_past_appointments, count: past_count)) %>
       <% end %>
     </p>
   <% end %>

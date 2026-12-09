@@ -8,15 +8,15 @@
   <%= call_hook(:view_calendars_show_contextual, project: @project, query: @query) %>
   <% if User.current.allowed_to?(:view_customer_appointments, nil, global: true) %>
     <%= link_to history_customer_appointments_path, class: 'icon' do %>
-      <i class="fa-solid fa-clock-rotate-left"></i> <%= l(:label_history) %>
+      <%= sprite_icon('history', l(:label_history)) %>
     <% end %>
     <%= link_to customer_appointments_path, class: 'icon' do %>
-      <i class="fa-regular fa-clock"></i> <%= l(:label_appointments) %>
+      <%= sprite_icon('time', l(:label_appointments)) %>
     <% end %>
   <% end %>
   <% if User.current.allowed_to?(:add_customer_appointments, nil, global: true) %>
     <%= link_to new_customer_appointment_path, class: 'icon' do %>
-      <i class="fa-solid fa-plus"></i> <%= l(:label_new_appointment) %>
+      <%= sprite_icon('add', l(:label_new_appointment)) %>
     <% end %>
   <% end %>
 </div>

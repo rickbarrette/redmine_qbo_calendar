@@ -1,37 +1,37 @@
 <div class="contextual">
-  <%= link_to issues_calendar_path do %>
-    <i class="fa-regular fa-calendar-days"></i> <%= l(:button_calendar) %>
+  <%= link_to issues_calendar_path, class: 'icon' do %>
+    <%= sprite_icon('qbo-calendar-event', l(:button_calendar), plugin: :redmine_qbo_calendar) %>
   <% end %>
 
   <% if @appointment.customer %>
-    <%= link_to history_customer_appointments_path(customer_id: @appointment.customer_id) do %>
-      <i class="fa-solid fa-clock-rotate-left"></i> <%= l(:label_appointment_history) %>
+    <%= link_to history_customer_appointments_path(customer_id: @appointment.customer_id), class: 'icon' do %>
+      <%= sprite_icon('history', l(:label_appointment_history)) %>
     <% end %>
   <% end %>
   <% if !@appointment.call_out? && User.current.allowed_to?(:add_customer_appointments, nil, global: true) %>
-    <%= link_to new_issue_path(issue: { customer_id: @appointment.customer_id, estimate_id: @appointment.estimate_id }.compact.merge(RedmineQboCalendar.hook_hash(:qbo_calendar_new_issue_params, appointment: @appointment))), target: :_blank do %>
-      <i class="fa-solid fa-plus"></i> <%= l(:label_new_issue) %>
+    <%= link_to new_issue_path(issue: { customer_id: @appointment.customer_id, estimate_id: @appointment.estimate_id }.compact.merge(RedmineQboCalendar.hook_hash(:qbo_calendar_new_issue_params, appointment: @appointment))), target: :_blank, class: 'icon' do %>
+      <%= sprite_icon('add', l(:label_new_issue)) %>
     <% end %>
   <% end %>
 
   <%# Issues from the estimate are made by redmine_qbo, with this appointment's dates and technician %>
   <% if @appointment.estimate && User.current.allowed_to?(:create_estimate_issues, nil, global: true) %>
-    <%= link_to issues_preview_qbo_estimate_path(@appointment.estimate_id, appointment_id: @appointment.id) do %>
-      <i class="fa-solid fa-list-check"></i> <%= l(:button_create_issues_from_estimate) %>
+    <%= link_to issues_preview_qbo_estimate_path(@appointment.estimate_id, appointment_id: @appointment.id), class: 'icon' do %>
+      <%= sprite_icon('qbo-list-check', l(:button_create_issues_from_estimate), plugin: :redmine_qbo_calendar) %>
     <% end %>
   <% end %>
   <%# Other plugins' actions, e.g. redmine_qbo_tickets' Print key ticket %>
   <%= call_hook(:view_customer_appointments_show_contextual, appointment: @appointment) %>
 
   <% if User.current.allowed_to?(:edit_customer_appointments, nil, global: true) %>
-    <%= link_to edit_customer_appointment_path(@appointment) do %>
-      <i class="fa-solid fa-pen-to-square"></i> <%= l(:button_edit) %>
+    <%= link_to edit_customer_appointment_path(@appointment), class: 'icon' do %>
+      <%= sprite_icon('edit', l(:button_edit)) %>
     <% end %>
   <% end %>
 
   <% if User.current.allowed_to?(:delete_customer_appointments, nil, global: true) %>
-    <%= link_to customer_appointment_path(@appointment), method: :delete, data: { confirm: l(:text_are_you_sure) } do %>
-      <i class="fa-solid fa-trash"></i> <%= l(:button_delete) %>
+    <%= link_to customer_appointment_path(@appointment), method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'icon' do %>
+      <%= sprite_icon('del', l(:button_delete)) %>
     <% end %>
   <% end %>
 </div>

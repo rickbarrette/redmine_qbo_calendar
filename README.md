@@ -20,7 +20,7 @@ A how-to guide for shop staff is in [doc/](doc/). redmine_qbo's `{{qbo_doc_index
 
 *   **Optional:** other plugins add their own appointment fields through the hooks below (e.g. [redmine_qbo_vehicles](https://github.com/rickbarrette/redmine_qbo_vehicles): the vehicle).
 
-*   The calendar's icons come from Font Awesome, loaded from `kit.fontawesome.com` (deferred, so pages don't wait for it): browsers need to reach it to show them.
+*   No outside icon fonts: icons are Redmine's own sprite plus the plugin's `assets/images/icons.svg` (Tabler outline icons, MIT), so nothing loads from a CDN.
     
 ---
 

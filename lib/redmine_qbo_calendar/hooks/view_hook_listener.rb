@@ -13,13 +13,10 @@ module RedmineQboCalendar
 
     class ViewHookListener < Redmine::Hook::ViewListener
 
-      # The stylesheet (the calendar, appointments and their blocks on other pages) and Font Awesome's icons.
-      # Font Awesome loads deferred, so pages don't wait for it; the appointment form loads its own script.
+      # The stylesheet (the calendar, appointments and their blocks on other pages); the appointment form
+      # loads its own script. Icons are Redmine's sprite plus our own in assets/images/icons.svg.
       def view_layouts_base_html_head(context = {})
-        safe_join([
-          stylesheet_link_tag('customer_appointments', plugin: :redmine_qbo_calendar),
-          javascript_include_tag('https://kit.fontawesome.com/4be4394b21.js', crossorigin: 'anonymous', defer: true)
-        ])
+        stylesheet_link_tag('customer_appointments', plugin: :redmine_qbo_calendar)
       end
       
     end

@@ -39,7 +39,7 @@
 
       <%# Call-outs don't use hours %>
       <% if appointment.call_out? %>
-        <span class="appointment-call-out-label" title="<%= l(:label_call_out) %>"><i class="fa-solid fa-user-slash"></i></span>
+        <span class="appointment-call-out-label" title="<%= l(:label_call_out) %>"><%= sprite_icon('qbo-user-off', plugin: :redmine_qbo_calendar) %></span>
       <% else %>
         <span class="appointment-hours">
           <%= number_with_precision(appointment.estimated_hours.to_f, precision: 1) %>h
