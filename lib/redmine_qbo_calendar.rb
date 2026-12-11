@@ -47,14 +47,7 @@ module RedmineQboCalendar
     RedmineQboCalendar::Hooks::BillingHookListener
     RedmineQboCalendar::Hooks::DocsHookListener
 
-    Rails.configuration.to_prepare do
-      ApplicationController.prepend_view_path( File.expand_path("app/views", __dir__) )
-
-      Redmine::Views::MyPage::Block.register(
-          'upcoming_appointments',
-          label: :label_upcoming_appointments,
-          partial: 'my/blocks/upcoming_appointments'
-        )
-    end
+    # My page: Redmine finds the Upcoming appointments block itself, from app/views/my/blocks, and labels it
+    # my.blocks.upcoming_appointments (config/locales)
   end
 end

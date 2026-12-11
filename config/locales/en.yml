@@ -132,3 +132,8 @@ en:
   error_no_work_week_save: "Could not save the week's no-new-work flag"
   error_invalid_no_work_week: "Invalid week"
   text_appointments_filtered_by: "Appointments are filtered by %{filters} too. The other filters only apply to issues."
+
+  # My page blocks: Redmine finds them by partial (app/views/my/blocks/_<name>) and labels them my.blocks.<name>
+  my:
+    blocks:
+      upcoming_appointments: "My Upcoming Appointments"
