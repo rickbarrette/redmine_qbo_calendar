@@ -109,11 +109,24 @@ class CustomerAppointmentsController < ApplicationController
   def update
     @appointment.assign_attributes(appointment_params)
     apply_no_work_week_override
-    if @appointment.save
-      flash[:notice] = l(:notice_successful_update)
-      redirect_to customer_appointment_path( @appointment )
-    else
-      render :edit, status: :unprocessable_entity
+    saved = @appointment.save
+    respond_to do |format|
+      format.html do
+        if saved
+          flash[:notice] = l(:notice_successful_update)
+          redirect_to customer_appointment_path( @appointment )
+        else
+          render :edit, status: :unprocessable_entity
+        end
+      end
+      # The calendar's right-click status menu (calendar.js)
+      format.json do
+        if saved
+          render json: { status: @appointment.status }
+        else
+          render json: { errors: @appointment.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
     end
   end
 

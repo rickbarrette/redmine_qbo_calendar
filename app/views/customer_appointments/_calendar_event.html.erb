@@ -8,7 +8,11 @@
   status = appointment.status_record
   css = ['appointment-block', 'tooltip', (appointment.call_out? ? 'call-out' : status.key.parameterize), ('no-hours' if status && !status.counts_hours?)]
 %>
-<%= tag.div class: css.compact, style: status&.style do %>
+<%
+  # Right-clicking it changes its status (calendar.js); call-outs have none
+  data = local_assigns[:can_edit] && !appointment.call_out? ? { status_url: customer_appointment_path(appointment), status: status.key } : {}
+%>
+<%= tag.div class: css.compact, style: status&.style, data: data do %>
 
   <div class="appointment-bar"></div>
 

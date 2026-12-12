@@ -45,6 +45,23 @@ class CalendarPagesTest < Redmine::IntegrationTest
     assert_select '.appointment-block', 0
   end
 
+  # Right-clicking an appointment changes its status (calendar.js): only for users who can edit, not call-outs
+  def test_the_right_click_status_menu_is_for_editors
+    appointment = create_appointment(date: Date.new(2026, 11, 24))
+    call_out = create_call_out(date: Date.new(2026, 11, 24))
+    login(:view_customer_appointments)
+    calendar
+    assert_select 'ul.cal[data-appointment-statuses]', 0
+    assert_select '.appointment-block[data-status-url]', 0
+
+    login(:view_customer_appointments, :edit_customer_appointments)
+    calendar
+    assert_select 'ul.cal[data-appointment-statuses]', 1
+    assert_select '.appointment-block[data-status-url=?][data-status=?]', "/customer_appointments/#{appointment.id}", appointment.status
+    assert_select '.appointment-block.call-out[data-status-url]', 0
+    assert_select ".appointment-block a[href='/customer_appointments/#{call_out.id}']"
+  end
+
   def test_holidays_and_call_outs_on_the_calendar
     create_holiday
     call_out = create_call_out(date: Date.new(2026, 11, 24))

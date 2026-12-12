@@ -225,6 +225,29 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  # The calendar's right-click status menu
+  def test_update_status_as_json
+    login(:view_customer_appointments, :edit_customer_appointments)
+    patch "/customer_appointments/#{@appointment.id}", params: { customer_appointment: { status: 'Checked_In' } },
+                                                       headers: { 'Accept' => 'application/json' }
+    assert_response :success
+    assert_equal 'Checked_In', response.parsed_body['status']
+    assert_equal 'Checked_In', @appointment.reload.status
+
+    patch "/customer_appointments/#{@appointment.id}", params: { customer_appointment: { subject: '' } },
+                                                       headers: { 'Accept' => 'application/json' }
+    assert_response :unprocessable_entity
+    assert response.parsed_body['errors'].any?
+  end
+
+  def test_update_status_as_json_needs_edit_permission
+    login(:view_customer_appointments)
+    patch "/customer_appointments/#{@appointment.id}", params: { customer_appointment: { status: 'Checked_In' } },
+                                                       headers: { 'Accept' => 'application/json' }
+    assert_response :forbidden
+    assert_not_equal 'Checked_In', @appointment.reload.status
+  end
+
   def test_destroy
     login(:view_customer_appointments, :delete_customer_appointments)
     delete "/customer_appointments/#{@appointment.id}"

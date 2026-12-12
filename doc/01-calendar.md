@@ -5,6 +5,7 @@
 ## Reading the calendar
 
 * Each appointment shows its customer, colored by its **status**. Hover over it for the details, or click **Open Appointment**.
+* To change an appointment's status, right-click it and pick the new one. You need permission to edit appointments; call-outs have no status.
 * Each day shows how many hours are booked. An appointment longer than a working day counts a full day's hours on each day, starting from its first day. Cancelled appointments stay on the calendar, crossed out, and don't count.
 * Work orders' estimated hours are spread over their working days, from start date to due date.
 * **Call-outs**, people who are off work, show at the top of the day in red stripes.

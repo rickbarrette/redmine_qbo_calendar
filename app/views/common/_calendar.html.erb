@@ -164,8 +164,15 @@
 <%= form_tag({}, data: { cm_url: issues_context_menu_path }) do %>
   <%= hidden_field_tag 'back_url', url_for(params: request.query_parameters), id: nil %>
 
-  <%# data-no-work-weeks-url: where toggleNoWorkWeek (calendar.js) saves a week's flag %>
-  <ul class="cal" data-no-work-weeks-url="<%= no_work_weeks_path %>" data-no-work-week-error="<%= l(:error_no_work_week_save) %>">
+  <%# data-no-work-weeks-url: where toggleNoWorkWeek (calendar.js) saves a week's flag;
+      data-appointment-statuses: the right-click status menu's choices (calendar.js), for users who can edit %>
+  <%= tag.ul class: 'cal', data: {
+        no_work_weeks_url: no_work_weeks_path,
+        no_work_week_error: l(:error_no_work_week_save),
+        appointment_statuses: (CustomerAppointment.statuses.map { |s| { key: s.key, name: s.name, color: s.color } }.to_json if can_edit_appointments),
+        appointment_status_label: l(:label_change_status),
+        appointment_status_error: l(:error_appointment_status_save)
+      }.compact do %>
     <li scope="col" title="<%= l(:label_week) %>" class="calhead week-number"></li>
 
     <% 7.times do |i| %>
@@ -378,7 +385,7 @@
 
     <% end %>
 
-  </ul>
+  <% end %>
 
 <% end %>
 

@@ -633,3 +633,66 @@ ul.cal .holiday-badge .holiday-name { overflow: hidden; text-overflow: ellipsis;
 .status-call-out .icon-svg,
 .appointment-call-out-label .icon-svg,
 .appointment-history-icon .icon-svg { vertical-align: text-bottom; }
+
+/* ==========================================================================
+   Calendar right-click status menu (calendar.js)
+   ========================================================================== */
+.appointment-status-menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 160px;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.appointment-status-menu-heading {
+    padding: 4px 8px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b6c72;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.appointment-status-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    color: #1f2328;
+}
+
+.appointment-status-menu-item::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--status-color, #8d9096);
+}
+
+.appointment-status-menu-item:hover,
+.appointment-status-menu-item:focus-visible {
+    background: color-mix(in srgb, var(--status-color, #8d9096) 14%, #fff);
+    outline: none;
+}
+
+.appointment-status-menu-item.current {
+    cursor: default;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--status-color, #8d9096) 10%, #fff);
+}

@@ -61,7 +61,7 @@
 <%# Quick status buttons; call-outs have no status %>
 <% if !@appointment.call_out? && User.current.allowed_to?(:edit_customer_appointments, nil, global: true) %>
   <div class="appointment-quick-actions">
-    <span class="quick-action-label"><%= l(:label_change_status, default: 'Change Status:') %></span>
+    <span class="quick-action-label"><%= l(:label_change_status) %>:</span>
     <% CustomerAppointment.statuses.reject { |s| s.key == @appointment.status_record.key }.each do |status| %>
       <%= link_to status.name,
                   customer_appointment_path(@appointment, customer_appointment: { status: status.key }),

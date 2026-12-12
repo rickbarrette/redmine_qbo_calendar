@@ -92,3 +92,96 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   };
 })();
+
+// Right-clicking an appointment on the calendar picks a new status from a menu (users who can edit
+// appointments; call-outs have no status). Saved through the appointment's update, then the page reloads
+// so its colour and the day's hours match.
+(function() {
+  let menu = null;
+
+  function closeMenu() {
+    if (menu) {
+      menu.remove();
+      menu = null;
+    }
+  }
+
+  function saveStatus(block, key, calendar) {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    const body = new URLSearchParams({ _method: 'patch', 'customer_appointment[status]': key });
+    fetch(block.dataset.statusUrl, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': token ? token.content : '' },
+      body: body,
+      credentials: 'same-origin'
+    }).then(function(response) {
+      if (response.ok) return window.location.reload();
+      return response.json().catch(function() { return {}; }).then(function(data) {
+        throw new Error((data.errors || []).join('\n'));
+      });
+    }).catch(function(error) {
+      alert(error.message || calendar.dataset.appointmentStatusError || 'Could not change the status');
+    });
+  }
+
+  function openMenu(block, calendar, x, y) {
+    closeMenu();
+    const statuses = JSON.parse(calendar.dataset.appointmentStatuses);
+    menu = document.createElement('div');
+    menu.className = 'appointment-status-menu';
+    menu.setAttribute('role', 'menu');
+
+    const heading = document.createElement('div');
+    heading.className = 'appointment-status-menu-heading';
+    heading.textContent = calendar.dataset.appointmentStatusLabel || 'Change status';
+    menu.appendChild(heading);
+
+    statuses.forEach(function(status) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.className = 'appointment-status-menu-item';
+      item.style.setProperty('--status-color', status.color);
+      item.textContent = status.name;
+      if (status.key === block.dataset.status) {
+        item.classList.add('current');
+        item.disabled = true;
+      }
+      item.addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeMenu();
+        saveStatus(block, status.key, calendar);
+      });
+      menu.appendChild(item);
+    });
+
+    document.body.appendChild(menu);
+    // Kept inside the window
+    const rect = menu.getBoundingClientRect();
+    menu.style.left = Math.max(0, Math.min(x, window.innerWidth - rect.width - 4)) + 'px';
+    menu.style.top = Math.max(0, Math.min(y, window.innerHeight - rect.height - 4)) + 'px';
+    const first = menu.querySelector('button:not([disabled])');
+    if (first) first.focus();
+  }
+
+  document.addEventListener('contextmenu', function(e) {
+    const block = e.target.closest('.appointment-block[data-status-url]');
+    // The open tooltip keeps the browser's menu (e.g. to copy a phone number)
+    if (!block || e.target.closest('.tip')) return closeMenu();
+    const calendar = block.closest('ul.cal');
+    if (!calendar || !calendar.dataset.appointmentStatuses) return;
+
+    e.preventDefault();
+    block.classList.remove('open');
+    openMenu(block, calendar, e.clientX, e.clientY);
+  });
+
+  document.addEventListener('click', function(e) {
+    if (menu && !menu.contains(e.target)) closeMenu();
+  }, true);
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('scroll', closeMenu, true);
+  window.addEventListener('resize', closeMenu);
+})();
