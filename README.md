@@ -122,7 +122,7 @@ Restart your application server (Puma, Passenger, etc.) to initialize the plugin
     * Viewing the Calendar: Navigate to the Customer Calendar tab within a project or via the top menu to view scheduled customer appointments.
     * Adding Appointments: Click on available days on the calendar grid to schedule a new appointment (restricted by user permissions, working days, and configured holidays).
     * Editing & Deleting: Existing appointments can be modified or removed directly from the calendar interface depending on user privileges.
-    * My Page Integration: Users can add the Upcoming Appointments block to their personal My Page dashboard to see their next appointments as the technician, one row per working day.
+    * My Page Integration: Users can add the My Upcoming Appointments block to their personal My Page dashboard to see their next appointments as the technician, one row per working day.
 
 2. Holidays and Non-Working Days
 Administrators can manage the holiday calendar to prevent appointments from being scheduled on non-working days.

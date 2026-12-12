@@ -35,4 +35,4 @@ To mark someone as off work, click the call-out button next to the day's add but
 
 ## Your upcoming appointments
 
-Add the **Upcoming Appointments** block to **My page** to see the appointments where you're the technician, one row per working day.
+Add the **My Upcoming Appointments** block to **My page** to see the appointments where you're the technician, one row per working day.
