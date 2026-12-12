@@ -35,7 +35,7 @@ module RedmineQboCalendar
           due_date: appointment.due_date,
           assignee: appointment.user,
           project: appointment.project,
-          description: "The purpose of this work is to bill the time spent on this issue for Estimate ##{estimate.doc_number} " \
+          description: "The purpose of this work is to bill the time spent on this issue for Estimate {{estimate(#{estimate.doc_number})}} " \
                        "for Appointment: #{appointment.subject}",
           return_path: Rails.application.routes.url_helpers.customer_appointment_path(appointment),
           return_label: appointment.subject

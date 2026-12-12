@@ -34,7 +34,7 @@ class CalendarBillingHookTest < ActiveSupport::TestCase
     assert_equal Project.find(1), defaults[:project]
     assert_equal "/customer_appointments/#{@appointment.id}", defaults[:return_path]
     assert_equal 'Lift kit install', defaults[:return_label]
-    assert_match(/Estimate #1068 for Appointment: Lift kit install/, defaults[:description])
+    assert_match(/Estimate \{\{estimate\(1068\)\}\} for Appointment: Lift kit install/, defaults[:description])
   end
 
   def test_only_for_viewers_and_the_appointments_own_estimate
