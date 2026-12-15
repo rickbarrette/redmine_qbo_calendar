@@ -5,7 +5,7 @@ An appointment books a customer's job on the calendar: the customer, estimate, t
 ## Adding an appointment
 
 * **From the calendar**: click the add button on a day.
-* **From an estimate**: click **Add Appointment** on the estimate's page. The customer and estimate are filled in.
+* **From an estimate**: click **Add Appointment** in the estimate page's **Actions** menu (the **⋯** under the title). The customer and estimate are filled in.
 * **From the customer page**: tick an estimate first, then click **Add Appointment**.
 
 Give it a short subject, so it's easy to spot on the calendar. Appointments can't be booked on holidays or non-working days.
