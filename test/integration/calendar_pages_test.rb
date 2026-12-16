@@ -45,6 +45,21 @@ class CalendarPagesTest < Redmine::IntegrationTest
     assert_select '.appointment-block', 0
   end
 
+  def test_the_tooltip_links_the_estimate
+    estimate = create_estimate
+    create_appointment(date: Date.new(2026, 11, 25), estimate_id: estimate.id)
+    login(:view_customer_appointments)
+    calendar
+    assert_select '.tip a[href=?]', "/estimates/#{estimate.id}"
+    assert_select '.tip a[href=?]', "/qbo_estimates/#{estimate.id}/edit", 0
+
+    Role.find(1).add_permission!(:write_estimates)
+    calendar
+    assert_select '.tip a.qbo-estimate-open-link[href=?]', "/qbo_estimates/#{estimate.id}/edit"
+  ensure
+    Role.find(1).remove_permission!(:write_estimates)
+  end
+
   # Right-clicking an appointment changes its status (calendar.js): only for users who can edit, not call-outs
   def test_the_right_click_status_menu_is_for_editors
     appointment = create_appointment(date: Date.new(2026, 11, 24))

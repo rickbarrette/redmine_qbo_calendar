@@ -1,0 +1,9 @@
+<%# An appointment's estimate, as on redmine_qbo's issue page: the number opens the estimate editor for those who
+    may write estimates or update their sourcing notes, with its PDF beside it; everyone else gets the PDF %>
+<% if RedmineQboBilling.estimate_editor_link? %>
+  <%= link_to estimate.to_s, edit_qbo_estimate_path(estimate.id), target: '_blank', class: 'qbo-estimate-open-link' %>
+  <%= link_to sprite_icon('application-pdf', l(:label_estimate_pdf)), estimate_path(estimate), target: '_blank',
+              class: 'icon-only icon-pdf qbo-document-pdf-link', title: l(:label_estimate_pdf) %>
+<% else %>
+  <%= link_to estimate.to_s, estimate_path(estimate), target: '_blank' %>
+<% end %>

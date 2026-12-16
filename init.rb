@@ -29,9 +29,9 @@ Redmine::Plugin.register :redmine_qbo_calendar do
        icon: 'qbo-calendar-event', plugin: :redmine_qbo_calendar, html: { class: 'icon' }
 
   # Ensure redmine_qbo is installed: creating issues from estimates and estimate labor hours live there
-  # (from 2026.11.0)
+  # (from 2026.11.0; RedmineQboBilling.estimate_editor_link? from 2026.12.23)
   begin
-    requires_redmine_plugin :redmine_qbo, version_or_higher: '2026.12.1'
+    requires_redmine_plugin :redmine_qbo, version_or_higher: '2026.12.23'
   rescue Redmine::PluginNotFound
     raise 'Please install the redmine_qbo plugin (https://github.com/rickbarrette/redmine_qbo)'
   end

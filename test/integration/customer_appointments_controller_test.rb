@@ -117,6 +117,29 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     assert_select 'a[href=?]', "/customer_appointments/history?customer_id=#{@customer.id}"
   end
 
+  # The estimate opens in redmine_qbo's editor for those who may write estimates (PDF beside it), else its PDF
+  def test_show_links_the_estimate
+    estimate = create_estimate
+    @appointment.update_columns(estimate_id: estimate.id)
+    login(:view_customer_appointments)
+    get "/customer_appointments/#{@appointment.id}"
+    assert_select 'a[href=?][target=_blank]', "/estimates/#{estimate.id}", text: estimate.to_s
+    assert_select 'a[href=?]', "/qbo_estimates/#{estimate.id}/edit", 0
+
+    Role.find(1).add_permission!(:write_estimates)
+    get "/customer_appointments/#{@appointment.id}"
+    assert_select 'a.qbo-estimate-open-link[href=?]', "/qbo_estimates/#{estimate.id}/edit", text: estimate.to_s
+    assert_select 'a.qbo-document-pdf-link[href=?]', "/estimates/#{estimate.id}"
+
+    # Updating sourcing notes opens the (read-only) editor too
+    Role.find(1).remove_permission!(:write_estimates)
+    Role.find(1).add_permission!(:update_source_notes)
+    get "/customer_appointments/#{@appointment.id}"
+    assert_select 'a.qbo-estimate-open-link[href=?]', "/qbo_estimates/#{estimate.id}/edit"
+  ensure
+    Role.find(1).remove_permission!(:write_estimates, :update_source_notes)
+  end
+
   def test_show_with_every_permission
     login(*PERMISSIONS)
     get "/customer_appointments/#{@appointment.id}"

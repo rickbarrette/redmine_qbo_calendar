@@ -95,7 +95,7 @@
         <div class="attribute">
           <div class="label"><%= l(:label_estimate) %>:</div>
           <% if @appointment.estimate %>
-            <div class="value"><%= link_to @appointment.estimate, @appointment.estimate, target: "_blank" %></div>
+            <div class="value"><%= render partial: 'customer_appointments/estimate_link', locals: { estimate: @appointment.estimate } %></div>
           <% end %>
         </div>
         <% end %>
