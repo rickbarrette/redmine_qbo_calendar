@@ -139,3 +139,5 @@ en:
   my:
     blocks:
       upcoming_appointments: "My Upcoming Appointments"
+  # redmine_qbo parts sheet header stamp (the estimate's next appointment)
+  text_parts_sheet_scheduled: "SCHEDULED %{date}"

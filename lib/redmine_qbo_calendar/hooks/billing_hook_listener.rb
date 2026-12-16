@@ -21,6 +21,25 @@ module RedmineQboCalendar
         ['appointment_id']
       end
 
+      # redmine_qbo's parts sheet: SCHEDULED and the estimate's next appointment (one still going today counts), so
+      # whoever orders knows when the parts are needed. Cancelled appointments (statuses that don't count hours)
+      # and call-outs are left out; nothing when there's none ahead.
+      def qbo_parts_sheet_stamps(context = {})
+        appointment = self.class.next_appointment(context[:estimate_id])
+        return nil unless appointment
+
+        I18n.t(:text_parts_sheet_scheduled, date: appointment.date.strftime('%a %b %-d, %-l:%M %p'))
+      end
+
+      def self.next_appointment(estimate_id, today: User.current.today)
+        return nil if estimate_id.blank?
+        return nil unless User.current.allowed_to?(:view_customer_appointments, nil, global: true)
+
+        # A job runs at most a few weeks: look back far enough to find one that started earlier and is still on
+        CustomerAppointment.where(estimate_id: estimate_id).where('date >= ?', today - 60).order(:date)
+                           .detect { |a| a.counts_toward_hours? && a.due_date && a.due_date >= today }
+      end
+
       def qbo_billing_issue_defaults(context = {})
         appointment_id = context.dig(:params, :appointment_id)
         return nil if appointment_id.blank?

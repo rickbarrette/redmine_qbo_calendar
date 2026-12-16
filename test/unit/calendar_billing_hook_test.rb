@@ -46,6 +46,38 @@ class CalendarBillingHookTest < ActiveSupport::TestCase
     assert_nil @hook.qbo_billing_issue_defaults(params: { appointment_id: '424242' }, estimate: @estimate)
   end
 
+  # redmine_qbo's parts sheet: SCHEDULED and the estimate's next appointment
+  def test_parts_sheet_stamp_is_the_next_appointment
+    allow(:view_customer_appointments)
+    next_one = create_appointment(date: Date.new(2026, 12, 2), hour: 8, estimate_id: @estimate.id)
+    later = create_appointment(date: Date.new(2026, 12, 9), estimate_id: @estimate.id)
+    create_appointment(date: Date.new(2026, 12, 3), estimate_id: create_estimate(id: 9502, doc_number: '1069').id)
+
+    travel_to(Time.zone.local(2026, 11, 30, 12)) do
+      # Day 2 of the Friday appointment: still on
+      assert_equal @appointment, RedmineQboCalendar::Hooks::BillingHookListener.next_appointment(@estimate.id)
+    end
+    travel_to(Time.zone.local(2026, 12, 1, 12)) do
+      assert_equal 'SCHEDULED Wed Dec 2, 8:00 AM', @hook.qbo_parts_sheet_stamps(estimate_id: @estimate.id)
+      # Cancelled ones don't count
+      next_one.update_column(:status, 'Cancelled')
+      assert_equal later, RedmineQboCalendar::Hooks::BillingHookListener.next_appointment(@estimate.id)
+    end
+    travel_to(Time.zone.local(2026, 12, 10, 12)) do
+      assert_nil @hook.qbo_parts_sheet_stamps(estimate_id: @estimate.id)
+    end
+  end
+
+  def test_parts_sheet_stamp_needs_view_appointments
+    create_appointment(date: Date.new(2026, 12, 2), estimate_id: @estimate.id)
+    travel_to(Time.zone.local(2026, 12, 1, 12)) do
+      assert_nil @hook.qbo_parts_sheet_stamps(estimate_id: @estimate.id)
+      allow(:view_customer_appointments)
+      assert_match(/\ASCHEDULED/, @hook.qbo_parts_sheet_stamps(estimate_id: @estimate.id))
+      assert_nil @hook.qbo_parts_sheet_stamps(estimate_id: nil)
+    end
+  end
+
   def test_create_issues_keeps_the_appointment
     assert_equal ['appointment_id'], @hook.qbo_billing_issue_carry_params
   end
