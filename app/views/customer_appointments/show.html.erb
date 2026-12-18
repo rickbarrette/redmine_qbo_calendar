@@ -72,6 +72,16 @@
 <% end %>
 
 <div class="issue details">
+  <%# Who added it, like an issue's "Added by"; appointments added before this was kept have no author %>
+  <% if @appointment.author && @appointment.created_on %>
+    <p class="author">
+      <%= avatar(@appointment.author) %>
+      <%= authoring @appointment.created_on, @appointment.author %>.
+      <% if @appointment.updated_on && @appointment.updated_on != @appointment.created_on %>
+        <%= l(:label_updated_time, time_tag(@appointment.updated_on)).html_safe %>.
+      <% end %>
+    </p>
+  <% end %>
   <div class="attributes">
     <div class="splitcontent">
       <div class="splitcontentleft">
@@ -154,3 +164,5 @@
 <% end %>
 
 <%= call_hook :show_customer_appointment, { appointment: @appointment } %>
+
+<%= render partial: 'customer_appointments/history', locals: { appointment: @appointment } %>

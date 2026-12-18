@@ -15,6 +15,9 @@ class CustomerAppointmentsController < ApplicationController
   # This tells Redmine to check global permissions for the current controller/action
   before_action :authorize_global
 
+  # The show page's history
+  helper :appointment_journals
+
   def customer_options
     customer = Customer.find_by(id: params[:customer_id])
 

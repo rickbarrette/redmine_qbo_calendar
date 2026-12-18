@@ -14,6 +14,11 @@ class CustomerAppointment < ActiveRecord::Base
   belongs_to :user, optional: true
   belongs_to :customer, optional: true
   belongs_to :estimate, optional: true
+  # Who added it (none for appointments added before this was kept); user is the technician
+  belongs_to :author, class_name: 'User', optional: true
+
+  # Its history: each save that changed something, oldest first (see #journalize_changes)
+  has_many :journals, -> { sorted }, class_name: 'AppointmentJournal', dependent: :destroy
 
   # Issues created from this appointment's estimate lines
   has_many :appointment_estimate_issues, dependent: :nullify
@@ -26,6 +31,11 @@ class CustomerAppointment < ActiveRecord::Base
 
   # Call-outs have no customer side; appointments get the default status when none is chosen
   before_validation :prepare_entry
+
+  # The person adding it is its author (not a background job or anonymous)
+  before_create :set_author
+  # Every change, whatever made it (the form, the status buttons, the calendar's status menu), is kept
+  after_update :journalize_changes
   
   # Prevent scheduling on non-working days or holidays
   validate :validate_working_day
@@ -149,7 +159,45 @@ class CustomerAppointment < ActiveRecord::Base
     0
   end
 
+  # Columns that aren't kept in the history: bookkeeping, not what the appointment is
+  NOT_JOURNALED = %w[id project_id author_id created_on updated_on].freeze
+
+  # The columns the history keeps: the appointment's own and the ones other plugins add (e.g. vehicle_id)
+  def self.journaled_columns
+    column_names - NOT_JOURNALED
+  end
+
+  # A value as the history keeps it: text, with times in ISO 8601 and booleans as 1 or 0
+  def self.journal_value(value)
+    case value
+    when nil then nil
+    when true then '1'
+    when false then '0'
+    when Time, DateTime, ActiveSupport::TimeWithZone then value.utc.iso8601
+    else value.to_s
+    end
+  end
+
   private
+
+  def set_author
+    self.author ||= User.current if User.current.logged?
+  end
+
+  # One journal for the save, with a detail for each column that changed. Blank to blank (nil to '') isn't a change.
+  def journalize_changes
+    changes = saved_changes.slice(*self.class.journaled_columns).filter_map do |column, (before, after)|
+      before = self.class.journal_value(before)
+      after = self.class.journal_value(after)
+      next if before == after || (before.blank? && after.blank?)
+
+      { prop_key: column, old_value: before, value: after }
+    end
+    return if changes.empty?
+
+    journal = journals.create!(user: (User.current if User.current.logged?), created_on: Time.current)
+    journal.details.create!(changes)
+  end
 
   def log(msg)
     Rails.logger.info "[CustomerAppointment] #{msg}"

@@ -24,6 +24,10 @@ Each appointment has a status, such as scheduled or cancelled, shown by its colo
 
 The appointment page shows its details and the work orders already made from its estimate.
 
+Under the status buttons it says who added the appointment and when. Appointments added before December 2026 don't show this.
+
+At the bottom, **History** lists every change: who made it, when, and what changed (for example, *Status changed from Scheduled to Ready*, or a new date or technician). It counts changes from the edit form, the status buttons and the calendar's right-click menu. A changed description shows as *Description updated*, without the old text.
+
 * **Create Issues from Estimate** opens the [Create issues](doc:qbo/issues-from-estimates) page. The new work orders get the appointment's dates and technician.
 * **New issue** starts a single work order with the appointment's details.
 

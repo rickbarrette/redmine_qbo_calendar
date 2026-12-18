@@ -14,6 +14,17 @@ module RedmineQboCalendar
 
       prepended do
         has_many :customer_appointments
+        # Like Redmine does for issues and journals: a deleted user's appointments and changes are kept, by
+        # Anonymous
+        before_destroy :remove_appointment_author_references
+      end
+
+      private
+
+      def remove_appointment_author_references
+        substitute = User.anonymous
+        CustomerAppointment.where(author_id: id).update_all(author_id: substitute.id)
+        AppointmentJournal.where(user_id: id).update_all(user_id: substitute.id)
       end
       
     end

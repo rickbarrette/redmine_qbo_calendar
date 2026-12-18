@@ -28,6 +28,8 @@ module QboCalendarTestHelper
       # Estimates' labor hours come from QuickBooks; tests that need them stub their own
       RedmineQboBilling::EstimateIssueBuilder.stubs(:labor_hours).returns(0)
       AppointmentEstimateIssue.delete_all
+      AppointmentJournalDetail.delete_all
+      AppointmentJournal.delete_all
       CustomerAppointment.delete_all
       Holiday.delete_all
       NoWorkWeek.delete_all

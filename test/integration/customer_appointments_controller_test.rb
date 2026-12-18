@@ -387,4 +387,25 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     patch "/customer_appointments/#{@appointment.id}", params: { customer_appointment: { project_id: 2 } }
     assert_equal 1, @appointment.reload.project_id
   end
+
+  def test_the_page_shows_who_added_it_and_its_history
+    login(:view_customer_appointments, :add_customer_appointments, :edit_customer_appointments)
+    post '/customer_appointments', params: { customer_appointment: appointment_params }
+    appointment = CustomerAppointment.last
+    assert_equal User.find(2), appointment.author
+
+    patch "/customer_appointments/#{appointment.id}", params: { customer_appointment: { status: 'Ready', user_id: 3 } }
+    get "/customer_appointments/#{appointment.id}"
+    assert_select 'p.author', text: /Added by John Smith/
+    assert_select '#history .journal', 1
+    assert_select '#history .journal-header', text: /Updated by John Smith/
+    assert_select '#history .journal-details li', text: 'Status changed from Scheduled to Ready'
+    assert_select '#history .journal-details li', text: 'Technician changed from John Smith to Dave Lopper'
+
+    # Added before authors were kept: no author line, and no history until it changes
+    @appointment.update_columns(author_id: nil, created_on: nil)
+    get "/customer_appointments/#{@appointment.id}"
+    assert_select 'p.author', 0
+    assert_select '#history', 0
+  end
 end

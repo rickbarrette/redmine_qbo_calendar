@@ -1,0 +1,29 @@
+<%# The appointment's changes, oldest first, in the markup of an issue's history (Redmine's journal styles) %>
+<% journals = appointment.journals.includes(:user, :details).to_a %>
+<% if journals.any? %>
+  <div id="history" class="journals appointment-history-journals">
+    <h3><%= l(:label_history) %></h3>
+    <% journals.each_with_index do |journal, index| %>
+      <div id="change-<%= journal.id %>" class="journal has-details">
+        <div id="note-<%= index + 1 %>" class="note">
+          <h4 class="journal-header">
+            <span class="journal-info">
+              <%= avatar(journal.user) if journal.user %>
+              <%= authoring journal.created_on, journal.user, label: :label_updated_time_by %>
+            </span>
+            <span class="journal-meta">
+              <a href="#note-<%= index + 1 %>" class="journal-link">#<%= index + 1 %></a>
+            </span>
+          </h4>
+          <div class="journal-content">
+            <ul class="journal-details">
+              <% appointment_journal_lines(journal, appointment).each do |line| %>
+                <li><%= line %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
