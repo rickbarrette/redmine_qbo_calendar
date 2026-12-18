@@ -121,6 +121,15 @@ en:
   label_hours_per_day: "Hours in a working day"
   text_hours_per_day: "Multi-day appointments count up to this many hours a day on the calendar, from their first day; one without its own hours counts this many a day. Default 8."
 
+  # The week of appointments on the appointment form ("Show calendar")
+  button_show_calendar: "Show calendar"
+  button_hide_calendar: "Hide calendar"
+  button_pick_day: "Pick"
+  title_pick_day: "Set the appointment's date to %{date}"
+  label_previous_week: "Previous week"
+  label_next_week: "Next week"
+  error_week_load: "Could not load the calendar"
+
   # No-new-work weeks: flagged with the checkbox at the start of each calendar week
   label_no_work_week: "No new work"
   text_no_work_week_toggle: "No new work this week: it's circled in red, and new appointments in it warn"

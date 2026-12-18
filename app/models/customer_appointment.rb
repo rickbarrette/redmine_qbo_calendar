@@ -131,6 +131,28 @@ class CustomerAppointment < ActiveRecord::Base
     end
   end
 
+  # Appointments that can show between two dates. Multi-day ones can start before the first, so this looks back
+  # far enough to cover the longest (working days only: ~2x calendar days, plus slack for holidays).
+  def self.around(first, last)
+    longest = [maximum(:duration).to_i, 1].max
+    where(date: (first - (longest * 2 + 14)).beginning_of_day..last.end_of_day)
+  end
+
+  # The hours it uses on its Nth working day: multi-day appointments use up to a working day's hours (plugin
+  # setting, 8 by default) a day from the start (front-loaded); cancelled appointments and call-outs use none
+  def hours_on_day(day_number, hours_per_day: RedmineQboCalendar.hours_per_day)
+    return 0.0 unless counts_toward_hours?
+
+    if duration.to_i > 1
+      total = estimated_hours.present? ? estimated_hours.to_f : duration.to_f * hours_per_day
+      [[total - (day_number - 1) * hours_per_day, hours_per_day].min, 0.0].max
+    elsif estimated_hours.present?
+      estimated_hours.to_f
+    else
+      duration.to_f
+    end
+  end
+
   # Redmine asks a customized object this when showing its custom values
   def visible?(user = User.current)
     user.allowed_to?(:view_customer_appointments, nil, global: true)

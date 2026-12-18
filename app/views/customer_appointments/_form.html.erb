@@ -39,7 +39,7 @@
       <%= f.text_field :subject, style: "width: 95%;", placeholder: l(:text_call_out_subject_placeholder) %>
     </p>
 
-    <p><%= f.datetime_local_field :date %></p>
+    <%= render 'date_field', f: f %>
     <p><%= f.number_field :duration, step: 1, size: 6, label: :label_duration %></p>
   <% else %>
     <p><%= f.text_field :subject, required: true, style: "width: 95%;" %></p>
@@ -69,7 +69,7 @@
       <%= f.collection_select :user_id, User.active.sorted, :id, :name, { include_blank: true }, { label: false } %>
     </p>
 
-    <p><%= f.datetime_local_field :date %></p>
+    <%= render 'date_field', f: f %>
 
     <p><%= f.number_field :estimated_hours, step: 1, size: 6 %></p>
     <%# Picking an estimate fills in its labor hours; ticked, the hours may be lowered below them %>

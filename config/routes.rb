@@ -18,6 +18,8 @@ RedmineApp::Application.routes.draw do
       get :customer_options
       get :estimate_hours
       get :history
+      # The form's "Show calendar": one week of appointments
+      get :week
     end
   end
 

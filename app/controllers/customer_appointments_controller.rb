@@ -73,6 +73,25 @@ class CustomerAppointmentsController < ApplicationController
       .limit(@appointment_pages.per_page)
   end
 
+  # One week of appointments for the form's "Show calendar" (appointment_week.js), without a layout. week is any
+  # day in it; date and duration are the form's, to mark the days the appointment would take.
+  def week
+    date = parse_date(params[:date])
+    @week = Redmine::Helpers::Calendar.new(parse_date(params[:week]) || date || User.current.today, current_language, :week)
+    @holidays = Holiday.all.to_a
+    @planned_days = RedmineQboCalendar::WorkingDays.dates(date, params[:duration].to_i.clamp(1, 365), holidays: @holidays)
+    appointments = CustomerAppointment.visible.includes(*CustomerAppointment.list_includes(:project, :estimate))
+                                      .around(@week.startdt, @week.enddt)
+    # { date => [[appointment, which of its working days], ...] }, call-outs first, then by time
+    @appointments_by_day = Hash.new { |hash, day| hash[day] = [] }
+    appointments.sort_by { |a| [a.call_out? ? 0 : 1, a.date.strftime('%H:%M'), a.id] }.each do |appointment|
+      appointment.working_days(holidays: @holidays).each.with_index(1) do |day, number|
+        @appointments_by_day[day] << [appointment, number] if day.between?(@week.startdt, @week.enddt)
+      end
+    end
+    render partial: 'week'
+  end
+
   def show
     @appointment = CustomerAppointment.find(params[:id])
     # Issues linked to the appointment's estimate (made from it, or linked by hand)

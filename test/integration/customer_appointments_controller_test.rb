@@ -434,4 +434,73 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
                                      custom_field: { name: 'Drop-off keys', field_format: 'bool' } }
     assert_equal 'CustomerAppointmentCustomField', CustomField.find_by(name: 'Drop-off keys').type
   end
+
+  # ---- the week of appointments on the form ("Show calendar") ----
+
+  def test_the_form_offers_the_calendar_to_viewers
+    login(:view_customer_appointments, :add_customer_appointments, :edit_customer_appointments)
+    ['/customer_appointments/new', '/customer_appointments/new?event_type=call_out',
+     "/customer_appointments/#{@appointment.id}/edit"].each do |path|
+      get path
+      assert_response :success
+      assert_select 'button#appointment-week-toggle[type=button]', 1
+      assert_select '#appointment-week[hidden][data-url=?]', '/customer_appointments/week'
+    end
+
+    login(:add_customer_appointments)
+    get '/customer_appointments/new'
+    assert_response :success
+    assert_select 'input#customer_appointment_date'
+    assert_select '#appointment-week-toggle, #appointment-week', 0
+    get '/customer_appointments/week'
+    assert_response :forbidden
+  end
+
+  def test_week_shows_the_weeks_appointments
+    # Friday 20th to Tuesday 24th: only its 2nd and 3rd days are in the week
+    long = create_appointment(date: Date.new(2026, 11, 20), duration: 3, estimated_hours: 20)
+    call_out = create_call_out(date: Date.new(2026, 11, 25))
+    later = create_appointment(date: Date.new(2026, 12, 1))
+    create_holiday
+    login(:view_customer_appointments, :edit_customer_appointments)
+    get '/customer_appointments/week', params: { week: '2026-11-25' }
+    assert_response :success
+    assert_select 'form, [name]', 0
+    assert_select 'ul.cal li.calbody', 7
+    assert_select "li[data-date='2026-11-23'] a.appointment-link", 2
+    assert_select "li[data-date='2026-11-23'] .hours-total", text: '12.0h'
+    assert_select "li[data-date='2026-11-24'] a.appointment-link[href=?]", "/customer_appointments/#{long.id}"
+    assert_select "li[data-date='2026-11-24'] .hours-total", text: '4.0h'
+    assert_select "li[data-date='2026-11-25'] .call-out a.appointment-link[href=?]", "/customer_appointments/#{call_out.id}"
+    assert_select '.weekly-hours-total', text: '16.0h'
+    assert_select 'a.appointment-link[href=?]', "/customer_appointments/#{later.id}", 0
+    # The status menu reloads the page, which would lose the form
+    assert_select '[data-status-url]', 0
+    # Holidays and weekends can't be picked
+    assert_select "li.holiday[data-date='2026-11-26'] .holiday-name", text: 'Thanksgiving'
+    assert_equal %w[2026-11-23 2026-11-24 2026-11-25 2026-11-27], css_select('[data-pick]').map { |b| b['data-pick'] }
+  end
+
+  def test_week_marks_the_days_the_appointment_would_take
+    NoWorkWeek.flag!(MONDAY)
+    login(:view_customer_appointments)
+    # Without a week it opens on the form's date; Friday to Tuesday, skipping the weekend
+    get '/customer_appointments/week', params: { week: '', date: '2026-11-27', duration: '3' }
+    assert_select '.planned-day', 1
+    assert_select ".planned-day[data-date='2026-11-27']"
+    assert_select 'li.calbody.no-work-week', 7
+    get '/customer_appointments/week', params: { week: '2026-12-02', date: '2026-11-27', duration: '3' }
+    assert_equal %w[2026-11-30 2026-12-01], css_select('.planned-day').map { |d| d['data-date'] }
+    assert_select '.no-work-week', 0
+  end
+
+  def test_week_without_a_usable_date_is_this_week
+    login(:view_customer_appointments)
+    get '/customer_appointments/week', params: { week: 'someday', date: '', duration: '' }
+    assert_response :success
+    assert_select "li.today[data-date='2026-11-20']"
+    assert_select '.planned-day', 0
+    # Days gone by can't be picked
+    assert_equal %w[2026-11-20], css_select('[data-pick]').map { |b| b['data-pick'] }
+  end
 end

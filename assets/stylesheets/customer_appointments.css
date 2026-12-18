@@ -696,3 +696,24 @@ ul.cal .holiday-badge .holiday-name { overflow: hidden; text-overflow: ellipsis;
     font-weight: 700;
     background: color-mix(in srgb, var(--status-color, #8d9096) 10%, #fff);
 }
+
+/* ==========================================================================
+   The week of appointments on the appointment form (appointment_week.js)
+   ========================================================================== */
+.appointment-week-toggle { margin-left: 8px; }
+.appointment-week { margin: 4px 0 14px; }
+.appointment-week[hidden] { display: none; }
+.appointment-week.loading { opacity: 0.6; }
+/* The form's .tabular rows indent their paragraphs; these aren't form rows */
+.tabular .appointment-week p { margin: 0 0 4px; padding: 0; min-height: 0; }
+.appointment-week-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.appointment-week-nav strong { margin-right: auto; }
+.appointment-week ul.cal { margin: 0; padding: 0; }
+.appointment-week ul.cal li.calbody { min-height: 90px; }
+.appointment-week .appointment-week-pick { font-size: 0.85em; padding: 0 6px; height: auto; line-height: 1.6; cursor: pointer; }
+/* The days the appointment on the form would take (today keeps its own outline colour otherwise) */
+.appointment-week ul.cal li.calbody.planned-day {
+    outline: 2px solid #1f6feb !important;
+    outline-offset: -2px !important;
+    background-color: #eef5ff;
+}

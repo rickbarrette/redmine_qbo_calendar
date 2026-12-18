@@ -1,0 +1,78 @@
+<%# One week of appointments on the appointment form (#week). It sits inside the form: no forms or named fields
+    here. The grid is laid out like common/_calendar's (week number, then 7 days), so it shares its styles. %>
+<%
+  today = User.current.today
+  days = @week.format_month
+  week_monday = days.find { |d| d.cwday == 1 }
+  no_work_week = NoWorkWeek.flagged_week_starts(days).include?(week_monday)
+  week_css = ('no-work-week' if no_work_week)
+  hours_per_day = RedmineQboCalendar.hours_per_day
+  hours = days.index_with { |d| @appointments_by_day.fetch(d, []).sum { |a, number| a.hours_on_day(number, hours_per_day: hours_per_day) } }
+  descriptions = {}
+%>
+<div class="appointment-week-nav">
+  <strong><%= format_date(days.first) %> – <%= format_date(days.last) %></strong>
+  <button type="button" data-week="<%= days.first - 7 %>">« <%= l(:label_previous_week) %></button>
+  <button type="button" data-week="<%= today %>"><%= l(:label_today) %></button>
+  <button type="button" data-week="<%= days.first + 7 %>"><%= l(:label_next_week) %> »</button>
+</div>
+
+<ul class="cal">
+  <li class="calhead week-number" title="<%= l(:label_week) %>"></li>
+  <% days.each do |day| %>
+    <li class="calhead"><%= day_name(day.cwday) %></li>
+  <% end %>
+
+  <%= tag.li class: ['week-number', week_css] do %>
+    <span class="label-week"><%= l(:label_week) %></span>
+    <%= @week.week_number(days.first) %>
+    <% if no_work_week %>
+      <span class="no-work-week-toggle"><%= l(:label_no_work_week) %></span>
+    <% end %>
+    <% if hours.values.sum.positive? %>
+      <div class="weekly-hours-total" title="<%= l(:label_estimated_hours) %>"><%= hours.values.sum.round(1) %>h</div>
+    <% end %>
+  <% end %>
+
+  <% days.each do |day| %>
+    <%
+      holiday = @holidays.find { |h| h.occurs_on?(day) }
+      working = !RedmineQboCalendar::WorkingDays.non_working?(day, holidays: @holidays)
+    %>
+    <%= tag.li class: ['calbody', 'this-month', ('today' if day == today), ('nwday' unless working), ('holiday' if holiday),
+                       ('planned-day' if @planned_days.include?(day)), week_css, ('no-work-week-last' if day == days.last)],
+               data: { date: day.to_s } do %>
+      <p class="day-num">
+        <span class="day-num-left">
+          <span class="day-value"><%= day.day %></span>
+          <span class="abbr-day">(<%= abbr_day_name(day.cwday) %>)</span>
+        </span>
+        <span class="day-num-center">
+          <%# As on the calendar: not for past days, or days appointments can't be booked on %>
+          <% if working && day >= today %>
+            <button type="button" class="appointment-week-pick" data-pick="<%= day %>"
+                    title="<%= l(:title_pick_day, date: format_date(day)) %>"><%= l(:button_pick_day) %></button>
+          <% end %>
+        </span>
+        <span class="day-num-right">
+          <% if hours[day].positive? %>
+            <span class="hours-total" title="<%= l(:label_estimated_hours) %>"><%= hours[day].round(1) %>h</span>
+          <% end %>
+        </span>
+      </p>
+
+      <% if holiday %>
+        <div class="holiday-badge">
+          <%= sprite_icon('qbo-calendar-off', plugin: :redmine_qbo_calendar, css_class: 'holiday-icon') %>
+          <span class="holiday-name"><%= holiday.name %></span>
+        </div>
+      <% end %>
+
+      <%# can_edit false: no right-click status menu, which reloads the page and would lose the form %>
+      <% @appointments_by_day.fetch(day, []).each do |appointment, number| %>
+        <%= render partial: 'customer_appointments/calendar_event',
+                   locals: { appointment: appointment, day: day, day_number: number, can_edit: false, descriptions: descriptions } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</ul>

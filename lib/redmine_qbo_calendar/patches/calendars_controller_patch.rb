@@ -44,13 +44,8 @@ module RedmineQboCalendar
         # Only users with "View customer appointments" see appointments on the calendar
         appointments = CustomerAppointment.visible(User.current).includes(*CustomerAppointment.list_includes(:project, :estimate))
 
-        # Only load appointments that can appear in the displayed range. Multi-day appointments
-        # can start before the range, so look back far enough to cover the longest one
-        # (working days only, so allow ~2x calendar days plus slack for holidays).
-        max_duration = [CustomerAppointment.maximum(:duration).to_i, 1].max
-        range_start = (@calendar.startdt - (max_duration * 2 + 14)).beginning_of_day
-        range_end = @calendar.enddt.end_of_day
-        appointments = appointments.where(date: range_start..range_end)
+        # Only load appointments that can appear in the displayed range
+        appointments = appointments.around(@calendar.startdt, @calendar.enddt)
 
         # The calendar's filters that mean something for appointments (assignee, customer, project) narrow
         # them too; the issue-only ones (status, tracker...) leave them alone

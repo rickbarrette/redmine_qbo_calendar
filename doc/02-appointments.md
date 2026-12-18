@@ -8,6 +8,16 @@ An appointment books a customer's job on the calendar: the customer, estimate, t
 * **From an estimate**: click **Add Appointment** in the estimate page's **Actions** menu (the **⋯** under the title). The customer and estimate are filled in.
 * **From the customer page**: tick an estimate first, then click **Add Appointment**.
 
+To see what else is booked, click **Show calendar** next to the date. One week of appointments and call-outs opens under the date, with each day's booked hours.
+
+* **Previous week** and **Next week** move through the calendar. **Today** goes back to this week.
+* Click **Pick** on a day to use it. The time you entered stays the same.
+* The days the appointment would take are outlined in blue, and follow the date and duration as you change them.
+* Click an appointment for its details. Its links open in a new tab, so you don't lose what you've typed.
+* Work orders aren't shown or counted here, only on the full calendar.
+
+The calendar stays open the next time you add or edit an appointment on that computer, until you click **Hide calendar**.
+
 Give it a short subject, so it's easy to spot on the calendar. Appointments can't be booked on holidays or non-working days.
 
 ## Hours, days and the estimate

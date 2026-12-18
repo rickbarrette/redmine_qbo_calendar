@@ -43,21 +43,7 @@
     end
   end
 
-  # An appointment's hours on its Nth day: multi-day appointments use up to a working day's hours (plugin
-  # setting, 8 by default) a day from the start (front-loaded); cancelled appointments and call-outs use none
   hours_per_day = RedmineQboCalendar.hours_per_day
-  appointment_hours = lambda do |appointment, day_number|
-    next 0.0 unless appointment.counts_toward_hours?
-
-    if appointment.duration.to_i > 1
-      total = appointment.estimated_hours.present? ? appointment.estimated_hours.to_f : appointment.duration.to_f * hours_per_day
-      [[total - (day_number - 1) * hours_per_day, hours_per_day].min, 0.0].max
-    elsif appointment.estimated_hours.present?
-      appointment.estimated_hours.to_f
-    else
-      appointment.duration.to_f
-    end
-  end
 
   # Issues' estimated hours, spread evenly over the working days from start to due date. Redmine shows an
   # issue on its start and due dates only, so counting it on the days it shows would count it twice and
@@ -75,7 +61,7 @@
 
   # A day's estimated hours: its share of issues plus its appointments
   day_hours = lambda do |day|
-    issue_hours_by_day[day] + appointments_by_day.fetch(day, []).sum { |appointment, number| appointment_hours.call(appointment, number) }
+    issue_hours_by_day[day] + appointments_by_day.fetch(day, []).sum { |appointment, number| appointment.hours_on_day(number, hours_per_day: hours_per_day) }
   end
 
   # Month totals: only the shown month's own days (not the neighbouring months' days that fill out the

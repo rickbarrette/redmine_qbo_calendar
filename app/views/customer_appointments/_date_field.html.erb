@@ -1,0 +1,18 @@
+<%# The date, and a week of appointments to schedule around (appointment_week.js), for users who may view them %>
+<% can_view = User.current.allowed_to?(:view_customer_appointments, nil, global: true) %>
+<p>
+  <%= f.datetime_local_field :date %>
+  <% if can_view %>
+    <%= button_tag l(:button_show_calendar), type: 'button', name: nil, id: 'appointment-week-toggle',
+                   class: 'appointment-week-toggle',
+                   'aria-expanded': 'false', 'aria-controls': 'appointment-week',
+                   data: { show: l(:button_show_calendar), hide: l(:button_hide_calendar) } %>
+  <% end %>
+</p>
+<% if can_view %>
+  <%= tag.div id: 'appointment-week', class: 'appointment-week', hidden: true,
+              data: { url: week_customer_appointments_path, error: l(:error_week_load) } %>
+  <%# calendar.js opens an appointment's details when it's clicked %>
+  <%= javascript_include_tag('calendar', plugin: :redmine_qbo_calendar) %>
+  <%= javascript_include_tag('appointment_week', plugin: :redmine_qbo_calendar) %>
+<% end %>
