@@ -3,7 +3,9 @@
 <%
   # Toggles: each user's own, kept in their preferences by CalendarsControllerPatch (always in params here)
   only_appointments = params[:only_appointments] == '1'
-  hide_past_weeks   = params[:hide_past_weeks] == '1'
+  # The Calendar page's Week and 4 weeks views (RedmineQboCalendar::WeeksCalendar) pick their weeks, so none are hidden
+  weeks_view = calendar.is_a?(RedmineQboCalendar::WeeksCalendar)
+  hide_past_weeks   = params[:hide_past_weeks] == '1' && !weeks_view
 
   # Current date context: the Today button scrolls when today is on the page, else opens today's month
   today = User.current.today
@@ -66,7 +68,8 @@
 
   # Month totals: only the shown month's own days (not the neighbouring months' days that fill out the
   # first and last weeks), and including weeks hidden by "Hide Past Weeks"
-  month_days = (calendar.startdt..calendar.enddt).select { |d| d.month == calendar.month }
+  # The Week and 4 weeks views total every day they show
+  month_days = (calendar.startdt..calendar.enddt).select { |d| weeks_view || d.month == calendar.month }
   monthly_total_hours = month_days.sum { |d| day_hours.call(d) }
   monthly_appointment_count = month_days.flat_map { |d| appointments_by_day.fetch(d, []).map(&:first) }
                                         .uniq.count { |a| !a.call_out? && a.counts_toward_hours? }
@@ -102,7 +105,7 @@
 
   <%# Month totals, on the left; cancelled appointments and call-outs aren't counted %>
   <div class="monthly-totals" style="margin-right: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 0.95em; color: #444;">
-    <strong><%= l(:label_month_total, month: month_name(calendar.month), default: "#{month_name(calendar.month)} total") %>:</strong>
+    <strong><%= weeks_view ? l(:label_weeks_total, count: calendar.weeks) : l(:label_month_total, month: month_name(calendar.month), default: "#{month_name(calendar.month)} total") %>:</strong>
     <span class="monthly-hours-total" title="<%= l(:label_estimated_hours, default: 'Estimated hours') %>">
       <%= sprite_icon('time') %> <strong><%= monthly_total_hours.round(1) %>h</strong>
     </span>
@@ -120,7 +123,7 @@
       <%= sprite_icon('qbo-calendar-check', l(:label_today), plugin: :redmine_qbo_calendar) %>
     </button>
   <% else %>
-    <%= link_to url_for(request.query_parameters.merge(year: today.year, month: today.month)), 
+    <%= link_to url_for(weeks_view ? request.query_parameters.except('year', 'month').merge(start: today) : request.query_parameters.merge(year: today.year, month: today.month)), 
                 class: 'button-small', 
                 style: 'display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 600; font-size: 0.9em; padding: 4px 10px; border-radius: 3px;',
                 title: l(:label_today) do %>
@@ -128,6 +131,7 @@
     <% end %>
   <% end %>
 
+  <% unless weeks_view %>
   <label for="toggle-hide-past-weeks" style="cursor: pointer; font-weight: 600; font-size: 0.9em; color: #444; display: inline-flex; align-items: center; gap: 6px;">
     <%= check_box_tag 'hide_past_weeks',
                       '1',
@@ -136,6 +140,7 @@
                       onchange: 'toggleHidePastWeeks(this.checked)' %>
     <%= l(:label_hide_past_weeks, default: 'Hide Past Weeks') %>
   </label>
+  <% end %>
 
   <label for="toggle-only-appointments" style="cursor: pointer; font-weight: 600; font-size: 0.9em; color: #444; display: inline-flex; align-items: center; gap: 6px;">
     <%= check_box_tag 'only_appointments',
@@ -152,7 +157,7 @@
 
   <%# data-no-work-weeks-url: where toggleNoWorkWeek (calendar.js) saves a week's flag;
       data-appointment-statuses: the right-click status menu's choices (calendar.js), for users who can edit %>
-  <%= tag.ul class: 'cal', data: {
+  <%= tag.ul class: ['cal', ('cal-weeks' if weeks_view), ('cal-one-week' if weeks_view && calendar.weeks == 1)], data: {
         no_work_weeks_url: no_work_weeks_path,
         no_work_week_error: l(:error_no_work_week_save),
         appointment_statuses: (CustomerAppointment.statuses.map { |s| { key: s.key, name: s.name, color: s.color } }.to_json if can_edit_appointments),
@@ -258,6 +263,8 @@
             <!-- Left: Day number and abbreviated weekday -->
             <span class="day-num-left">
               <a name="<%= day.to_s %>" <%= 'id="today-anchor"'.html_safe if is_today %>>
+                <%# Weeks can run from one month into the next: the first day shown, and each 1st, say which month %>
+                <% if weeks_view && (day == calendar.startdt || day.day == 1) %><span class="day-month"><%= l('date.abbr_month_names')[day.month] %></span><% end %>
                 <span class="day-value"><%= day.day %></span>
               </a>
               <span class="abbr-day">(<%= abbr_day_name(day.cwday) %>)</span>

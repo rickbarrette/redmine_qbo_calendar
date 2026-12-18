@@ -33,13 +33,20 @@ module RedmineQboCalendar
           end
         end
 
-        # 2. Call Redmine core CalendarsController#show
-        super
+        # 2. The view: Redmine's month, or whole weeks (Week, 4 weeks). Redmine's show only does months.
+        @calendar_view = chosen_calendar_view
+        weeks = CALENDAR_VIEWS[@calendar_view]
+        weeks ? load_weeks_calendar(weeks) : super
 
         return unless @calendar
 
         # Grab whatever Redmine already loaded
         events = @calendar.instance_variable_get(:@events).dup
+
+        # Issues that start before the days shown and end after them don't show on any, but their hours count
+        if @query&.valid?
+          events.concat(@query.issues(conditions: ['start_date < ? AND due_date > ?', @calendar.startdt, @calendar.enddt]))
+        end
 
         # Only users with "View customer appointments" see appointments on the calendar
         appointments = CustomerAppointment.visible(User.current).includes(*CustomerAppointment.list_includes(:project, :estimate))
@@ -69,30 +76,89 @@ module RedmineQboCalendar
 
         # Rebuild Redmine's internal event maps
         @calendar.events = events
+
+        render action: 'show', layout: false if request.xhr? && !performed?
       end
+
+      # The calendar's views => how many weeks they show (nil: Redmine's month)
+      CALENDAR_VIEWS = { 'week' => 1, '4weeks' => 4, 'month' => nil }.freeze
 
       # Toggle => its value until the user changes it: customer appointments only, past weeks shown
       CALENDAR_TOGGLES = { 'only_appointments' => true, 'hide_past_weeks' => false }.freeze
 
       private
 
-      def calendar_toggle_key(name)
-        :"qbo_calendar_#{name}"
+      # The view asked for, else the user's last one. A link to a month (year and month, no view) shows the month.
+      def chosen_calendar_view
+        view = params[:calendar_view].to_s
+        if CALENDAR_VIEWS.key?(view)
+          save_calendar_preference('view', view)
+          return view
+        end
+        return 'month' if request.query_parameters.key?(:year) && request.query_parameters.key?(:month)
+
+        stored = calendar_preference('view')
+        CALENDAR_VIEWS.key?(stored) ? stored : 'month'
+      end
+
+      # What Redmine's show does for a month, for whole weeks from the one params[:start] is in
+      def load_weeks_calendar(weeks)
+        date = weeks_calendar_start
+        @year = date.year
+        @month = date.month
+        @calendar = RedmineQboCalendar::WeeksCalendar.new(date, current_language, weeks)
+        retrieve_query
+        @query.group_by = nil
+        @query.sort_criteria = nil
+        return unless @query.valid?
+
+        first, last = @calendar.startdt, @calendar.enddt
+        @calendar.events =
+          @query.issues(include: [:tracker, :assigned_to, :priority],
+                        conditions: ['((start_date BETWEEN ? AND ?) OR (due_date BETWEEN ? AND ?))', first, last, first, last]) +
+          @query.versions(conditions: ['effective_date BETWEEN ? AND ?', first, last])
+      end
+
+      # The day asked for, else the last one asked for today (so coming back from an appointment keeps the
+      # place, but tomorrow starts from the new week), else today
+      def weeks_calendar_start
+        today = User.current.today
+        date = begin
+          Date.parse(params[:start].to_s)
+        rescue Date::Error
+          nil
+        end
+        if date && date.year.between?(1900, 2200)
+          session[:qbo_calendar_start] = { 'date' => date.to_s, 'set_on' => today.to_s }
+          return date
+        end
+
+        saved = session[:qbo_calendar_start]
+        saved.is_a?(Hash) && saved['set_on'] == today.to_s ? Date.parse(saved['date']) : today
       end
 
       def calendar_toggle(name, default)
-        key = calendar_toggle_key(name)
-        stored = User.current.logged? ? User.current.pref[key] : session[key]
+        stored = calendar_preference(name)
         stored.nil? ? default : ActiveModel::Type::Boolean.new.cast(stored)
       end
 
       def save_calendar_toggle(name, value)
-        key = calendar_toggle_key(name)
+        save_calendar_preference(name, value ? '1' : '0')
+      end
+
+      # Each user's own calendar settings: their preferences, or the session for anonymous users
+      def calendar_preference(name)
+        key = :"qbo_calendar_#{name}"
+        User.current.logged? ? User.current.pref[key] : session[key]
+      end
+
+      def save_calendar_preference(name, value)
+        key = :"qbo_calendar_#{name}"
         if User.current.logged?
           pref = User.current.pref
-          return if pref[key] == (value ? '1' : '0')
+          return if pref[key] == value
 
-          pref[key] = value ? '1' : '0'
+          pref[key] = value
           pref.save
         else
           session[key] = value

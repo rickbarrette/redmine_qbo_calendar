@@ -113,6 +113,98 @@ class CalendarPagesTest < Redmine::IntegrationTest
     assert_select 'a[accesskey=p]', text: /August/
   end
 
+  # ---- week, 4 weeks and month views ----
+
+  def shown_days
+    css_select('ul.cal li.calbody .day-num-left a').map { |a| a['name'] }
+  end
+
+  def test_the_week_view
+    this_week = create_appointment(date: Date.new(2026, 11, 20))
+    next_week = create_appointment(date: MONDAY)
+    login(:view_customer_appointments)
+    get '/issues/calendar', params: { calendar_view: 'week', hide_past_weeks: '1' }
+    assert_response :success
+    assert_equal 7, shown_days.size
+    assert_includes shown_days, '2026-11-20'
+    assert_select '.calendar-views a.selected', text: 'Week'
+    assert_select '.appointment-block a.appointment-link[href=?]', "/customer_appointments/#{this_week.id}"
+    assert_select '.appointment-block a.appointment-link[href=?]', "/customer_appointments/#{next_week.id}", 0
+    assert_select '.monthly-totals', text: /Week total/
+    assert_select '.monthly-hours-total strong', text: '4.0h'
+    assert_select 'input[type=date][name=start]'
+    assert_select 'select#month, #toggle-hide-past-weeks', 0
+
+    # A past week shows even with "Hide past weeks" on; another month's days aren't greyed
+    get '/issues/calendar', params: { calendar_view: 'week', start: '2026-09-30' }
+    assert_equal 7, shown_days.size
+    assert_includes shown_days, '2026-10-01'
+    assert_select 'li.other-month', 0
+    assert_select '.day-month', text: 'Oct'
+  end
+
+  def test_the_4_weeks_view_starts_with_this_week
+    far = create_appointment(date: Date.new(2026, 12, 11))
+    login(:view_customer_appointments)
+    get '/issues/calendar', params: { calendar_view: '4weeks' }
+    assert_response :success
+    assert_equal 28, shown_days.size
+    assert_includes shown_days.first(7), '2026-11-20'
+    assert_select '.appointment-block a.appointment-link[href=?]', "/customer_appointments/#{far.id}"
+    # Both months' days count
+    assert_select '.monthly-hours-total strong', text: '4.0h'
+    first = Date.parse(shown_days.first)
+    assert_select '.pagination li.next a[href*=?]', "start=#{first + 28}"
+    assert_select '.pagination li.previous a[href*=?]', "start=#{first - 28}"
+  end
+
+  def test_the_view_is_remembered
+    login(:view_customer_appointments)
+    get '/issues/calendar'
+    assert_select '.calendar-views a.selected', text: 'Month'
+    get '/issues/calendar', params: { calendar_view: 'week', start: '2026-12-09' }
+    assert_equal 'week', User.find(2).pref[:qbo_calendar_view]
+    get '/issues/calendar'
+    assert_includes shown_days, '2026-12-09'
+    # The place is only kept for the day
+    travel 1.day
+    get '/issues/calendar'
+    assert_includes shown_days, '2026-11-21'
+    # A link to a month is still the month, as is an unknown view the last one
+    calendar
+    assert_select 'select#month option[selected][value="11"]'
+    get '/issues/calendar', params: { calendar_view: 'year', start: 'someday' }
+    assert_equal 7, shown_days.size
+    get '/issues/calendar', params: { calendar_view: 'month' }
+    assert_equal 'month', User.find(2).pref[:qbo_calendar_view]
+  end
+
+  def test_switching_views_keeps_the_place_and_filters
+    login(:view_customer_appointments)
+    calendar(month: 9, set_filter: '1', f: ['assigned_to_id'], op: { assigned_to_id: '=' }, v: { assigned_to_id: ['me'] })
+    link = css_select('.calendar-views a').first['href']
+    assert_match(/start=2026-09-01/, link)
+    get link
+    assert_response :success
+    assert_includes shown_days, '2026-09-01'
+    assert_select '.calendar-appointment-filters'
+    month = css_select('.calendar-views a').last['href']
+    get month
+    assert_select '.calendar-views a.selected', text: 'Month'
+  end
+
+  def test_an_issue_running_past_both_ends_of_the_week_counts_its_hours
+    Role.find(1).add_permission!(:view_issues, :view_calendar)
+    Issue.where(project_id: 1).update_all(estimated_hours: nil)
+    issue = Issue.find(1)
+    issue.update_columns(start_date: Date.new(2026, 11, 16), due_date: Date.new(2026, 12, 4), estimated_hours: 30)
+    login(:view_customer_appointments)
+    get '/projects/1/issues/calendar', params: { calendar_view: 'week', start: '2026-11-25', only_appointments: '0' }
+    assert_response :success
+    # 15 working days at 2h, 5 of them this week
+    assert_select '.monthly-hours-total strong', text: '10.0h'
+  end
+
   def test_the_assignee_filter_narrows_appointments
     mine = create_appointment(user_id: 2)
     daves = create_appointment(user_id: 3, subject: 'Dave job')

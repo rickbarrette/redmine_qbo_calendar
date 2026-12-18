@@ -45,6 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
   document.addEventListener('DOMContentLoaded', function() {
     // Automatically scroll to today if present and no hash anchor is in the URL
+    // The Week and 4 weeks views start with this week, so only phones (days stacked) need it
+    const weeksView = document.querySelector('ul.cal.cal-weeks');
+    if (weeksView && window.matchMedia('(min-width: 900px)').matches) return;
     if (!window.location.hash) {
       window.scrollToToday();
     }

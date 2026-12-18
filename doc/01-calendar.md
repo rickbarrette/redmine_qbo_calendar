@@ -2,6 +2,18 @@
 
 **Calendar** in the top menu shows the shop's appointments alongside Redmine's work orders.
 
+## Week, 4 weeks or month
+
+Pick a view with the buttons above the calendar:
+
+* **Week**: one week.
+* **4 weeks**: this week and the next three, even when they run into another month.
+* **Month**: a whole month.
+
+The links at the top right move back and forward by that much, and **Today** brings you back. In the **Week** and **4 weeks** views, **Week of** jumps to any date: choose it and click **Apply**.
+
+The total above the calendar covers the weeks shown, or the month. The calendar opens in the view you used last.
+
 ## Reading the calendar
 
 * Each appointment shows its customer, colored by its **status**. Hover over it for the details, or click **Open Appointment**.

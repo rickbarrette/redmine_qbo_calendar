@@ -130,6 +130,20 @@ en:
   label_next_week: "Next week"
   error_week_load: "Could not load the calendar"
 
+  # The calendar's views: Week, 4 weeks and Month
+  label_calendar_view: "Calendar view"
+  label_4_weeks: "4 weeks"
+  label_week_of: "Week of"
+  label_previous_weeks:
+    one: "Previous week"
+    other: "Previous %{count} weeks"
+  label_next_weeks:
+    one: "Next week"
+    other: "Next %{count} weeks"
+  label_weeks_total:
+    one: "Week total"
+    other: "%{count}-week total"
+
   # No-new-work weeks: flagged with the checkbox at the start of each calendar week
   label_no_work_week: "No new work"
   text_no_work_week_toggle: "No new work this week: it's circled in red, and new appointments in it warn"

@@ -717,3 +717,22 @@ ul.cal .holiday-badge .holiday-name { overflow: hidden; text-overflow: ellipsis;
     outline-offset: -2px !important;
     background-color: #eef5ff;
 }
+
+/* The calendar's Week, 4 weeks and Month views (calendars/show) */
+.calendar-view-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.calendar-views { display: inline-flex; border: 1px solid #b8c0c8; border-radius: 4px; overflow: hidden; }
+.calendar-views a { padding: 4px 12px; font-weight: 600; text-decoration: none; background: #fff; color: #444; }
+.calendar-views a + a { border-left: 1px solid #b8c0c8; }
+.calendar-views a:hover { background: #eef2f5; }
+.calendar-views a.selected { background: #3e5b76; color: #fff; }
+.calendar-period { font-size: 1.15em; }
+ul.cal .day-month { font-weight: bold; }
+ul.cal .day-num-left a { white-space: nowrap; }
+@media screen and (min-width: 900px) {
+  ul.cal.cal-one-week li.calbody { min-height: 320px; }
+}
+/* Redmine cuts these links to a fixed width on phones; "Previous 4 weeks" needs its own */
+@media screen and (max-width: 899px) {
+  .controller-calendars #query_form .pagination ul.pages li.page { width: auto; max-width: none; overflow: visible; }
+  .controller-calendars #query_form .pagination ul.pages li.page a { width: auto; max-width: none; overflow: visible; white-space: nowrap; }
+}
