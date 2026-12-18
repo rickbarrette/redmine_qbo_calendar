@@ -78,6 +78,34 @@ class CalendarBillingHookTest < ActiveSupport::TestCase
     end
   end
 
+  # The estimate page: upcoming appointments, else the last one
+  def test_estimate_page_shows_its_appointments
+    render = lambda do |id|
+      Nokogiri::HTML5.fragment(ApplicationController.renderer.render(
+        inline: '<%= call_hook(:view_qbo_estimate_header, estimate_id: id) %>', locals: { id: id }, layout: false
+      )).css('.estimate-appointment')
+    end
+    assert_empty render.call(@estimate.id), 'needs View customer appointments'
+    allow(:view_customer_appointments)
+    second = create_appointment(date: Date.new(2026, 12, 2), hour: 8, estimate_id: @estimate.id)
+    create_appointment(date: Date.new(2026, 12, 3), estimate_id: @estimate.id, status: 'Cancelled')
+
+    shown = render.call(@estimate.id)
+    assert_equal ["/customer_appointments/#{@appointment.id}", "/customer_appointments/#{second.id}"], shown.map { |a| a.at_css('a')['href'] }
+    # Two working days: Friday and Monday
+    assert_match(/Appointment: Fri 11\/27\/2026, 9:00 AM – Mon 11\/30\/2026/, shown.first.text)
+    assert_match(/Wed 12\/02\/2026, 8:00 AM\s+Scheduled/, shown.last.text)
+
+    travel_to(Time.zone.local(2026, 12, 20, 12)) do
+      shown = render.call(@estimate.id)
+      assert_equal 1, shown.size
+      assert_includes shown.first['class'], 'past'
+      assert_match(/12\/02\/2026/, shown.first.text)
+    end
+    assert_empty render.call(create_estimate(id: 9502, doc_number: '1069').id)
+    assert_empty render.call(nil)
+  end
+
   def test_create_issues_keeps_the_appointment
     assert_equal ['appointment_id'], @hook.qbo_billing_issue_carry_params
   end

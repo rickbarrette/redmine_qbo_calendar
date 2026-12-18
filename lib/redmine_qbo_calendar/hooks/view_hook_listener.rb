@@ -18,6 +18,9 @@ module RedmineQboCalendar
       def view_layouts_base_html_head(context = {})
         stylesheet_link_tag('customer_appointments', plugin: :redmine_qbo_calendar)
       end
+
+      # redmine_qbo's estimate page: when the estimate is booked, under its title
+      render_on :view_qbo_estimate_header, partial: 'customer_appointments/estimate_dates'
       
     end
   end

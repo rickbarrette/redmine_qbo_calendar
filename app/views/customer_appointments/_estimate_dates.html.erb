@@ -1,0 +1,18 @@
+<%# The estimate's upcoming appointments (or its last one), under the title of redmine_qbo's estimate page %>
+<% appointments = RedmineQboCalendar::Hooks::BillingHookListener.estimate_page_appointments(estimate_id) %>
+<% if appointments.any? %>
+  <div class="estimate-appointments">
+    <% appointments.each do |appointment| %>
+      <%
+        first, last = appointment.start_date, appointment.due_date
+        dates = "#{abbr_day_name(first.cwday)} #{format_date(first)}, #{appointment.date.strftime('%-l:%M %p')}"
+        dates += " – #{abbr_day_name(last.cwday)} #{format_date(last)}" if last && last > first
+      %>
+      <div class="estimate-appointment<%= ' past' if last && last < User.current.today %>">
+        <%= link_to sprite_icon('qbo-calendar-event', "#{l(:label_appointment)}: #{dates}", plugin: :redmine_qbo_calendar),
+                    customer_appointment_path(appointment), class: 'icon', title: appointment.subject %>
+        <%= appointment_status_badge(appointment) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

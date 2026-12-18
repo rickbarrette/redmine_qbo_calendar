@@ -32,12 +32,27 @@ module RedmineQboCalendar
       end
 
       def self.next_appointment(estimate_id, today: User.current.today)
-        return nil if estimate_id.blank?
-        return nil unless User.current.allowed_to?(:view_customer_appointments, nil, global: true)
+        upcoming_appointments(estimate_id, today: today).first
+      end
 
+      # The estimate's appointments that aren't over yet (nor cancelled), soonest first
+      def self.upcoming_appointments(estimate_id, today: User.current.today)
         # A job runs at most a few weeks: look back far enough to find one that started earlier and is still on
-        CustomerAppointment.where(estimate_id: estimate_id).where('date >= ?', today - 60).order(:date)
-                           .detect { |a| a.counts_toward_hours? && a.due_date && a.due_date >= today }
+        appointments_for(estimate_id).where('date >= ?', today - 60).order(:date)
+                                     .select { |a| a.counts_toward_hours? && a.due_date && a.due_date >= today }
+      end
+
+      # For the estimate page: the upcoming ones, or when there are none the last one it had
+      def self.estimate_page_appointments(estimate_id)
+        upcoming_appointments(estimate_id).presence ||
+          [appointments_for(estimate_id).order(date: :desc).detect(&:counts_toward_hours?)].compact
+      end
+
+      # An estimate's appointments, for users who may view appointments
+      def self.appointments_for(estimate_id)
+        return CustomerAppointment.none if estimate_id.blank?
+
+        CustomerAppointment.visible.where(estimate_id: estimate_id)
       end
 
       def qbo_billing_issue_defaults(context = {})

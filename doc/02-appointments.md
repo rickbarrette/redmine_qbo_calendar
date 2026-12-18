@@ -26,6 +26,8 @@ Enter the **hours** of work and the **dates** the job takes. An appointment's ho
 
 To book only part of the job this time, tick **Partial estimate**. Then the hours can be lowered.
 
+The estimate's page shows its appointment under the title: the date, time and status, with a link to the appointment. If it's booked more than once, every upcoming appointment is listed. Once they're all over, it shows the last one. Cancelled appointments don't show.
+
 ## Your own fields
 
 An administrator can add fields to appointments under **Administration** › **Custom fields** › **New custom field** › **Appointments**, for example a bay number, a list of extras, or a *Keys dropped off* checkbox. They work like issue custom fields: any format Redmine offers (text, list, date, yes/no...), optionally required, with a default value.
