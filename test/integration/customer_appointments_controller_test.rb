@@ -408,4 +408,30 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     assert_select 'p.author', 0
     assert_select '#history', 0
   end
+
+  def test_custom_fields_on_the_form_the_page_and_the_history
+    bay = CustomerAppointmentCustomField.create!(name: 'Bay', field_format: 'list', possible_values: %w[1 2 3])
+    login(:view_customer_appointments, :add_customer_appointments, :edit_customer_appointments)
+    get '/customer_appointments/new'
+    assert_select "select[name=?]", "customer_appointment[custom_field_values][#{bay.id}]"
+
+    post '/customer_appointments', params: { customer_appointment: appointment_params(custom_field_values: { bay.id.to_s => '2' }) }
+    appointment = CustomerAppointment.last
+    assert_equal '2', appointment.custom_field_value(bay)
+
+    patch "/customer_appointments/#{appointment.id}", params: { customer_appointment: { custom_field_values: { bay.id.to_s => '3' } } }
+    get "/customer_appointments/#{appointment.id}"
+    assert_select '.appointment-custom-fields .attribute', text: /Bay:\s*3/
+    assert_select '#history .journal-details li', text: 'Bay changed from 2 to 3'
+  end
+
+  def test_admins_add_appointment_custom_fields
+    log_user('admin', 'admin')
+    # New custom field: the type to pick
+    get '/custom_fields/new'
+    assert_select 'input[type=radio][name=type][value=CustomerAppointmentCustomField]'
+    post '/custom_fields', params: { type: 'CustomerAppointmentCustomField',
+                                     custom_field: { name: 'Drop-off keys', field_format: 'bool' } }
+    assert_equal 'CustomerAppointmentCustomField', CustomField.find_by(name: 'Drop-off keys').type
+  end
 end

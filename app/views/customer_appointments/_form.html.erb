@@ -83,6 +83,11 @@
     <% status_options = CustomerAppointment.status_options %>
     <% status_options += [[@appointment.status_record.name, @appointment.status]] if @appointment.status.present? && !@appointment.status_record.known? %>
     <p><%= f.select :status, status_options, label: :field_status %></p>
+
+    <%# Custom fields (Administration › Custom fields › Appointments) %>
+    <% @appointment.visible_custom_field_values.each do |value| %>
+      <p><%= custom_field_tag_with_label :customer_appointment, value %></p>
+    <% end %>
   <% end %>
 
     <p>

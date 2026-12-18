@@ -40,6 +40,12 @@ module RedmineQboCalendar
     SettingsController.prepend(RedmineQboCalendar::Patches::SettingsControllerPatch)
     ApplicationHelper.prepend(RedmineQboCalendar::Patches::ApplicationHelperPatch)
 
+    # Appointment custom fields: a tab on Administration › Custom fields, and a type to pick for a new one
+    unless CustomFieldsHelper::CUSTOM_FIELDS_TABS.any? { |tab| tab[:name] == 'CustomerAppointmentCustomField' }
+      CustomFieldsHelper::CUSTOM_FIELDS_TABS << { name: 'CustomerAppointmentCustomField', partial: 'custom_fields/index',
+                                                 label: :label_appointments }
+    end
+
     # Hooks
     RedmineQboCalendar::Hooks::ViewHookListener
     RedmineQboCalendar::Hooks::CustomerActionsHookListener

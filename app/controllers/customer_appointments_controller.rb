@@ -15,8 +15,9 @@ class CustomerAppointmentsController < ApplicationController
   # This tells Redmine to check global permissions for the current controller/action
   before_action :authorize_global
 
-  # The show page's history
+  # The show page's history, and custom fields (the form, the page and the history)
   helper :appointment_journals
+  helper :custom_fields
 
   def customer_options
     customer = Customer.find_by(id: params[:customer_id])
@@ -182,7 +183,9 @@ class CustomerAppointmentsController < ApplicationController
         :partial_estimate,
         :duration,
         # Other plugins' fields (:qbo_calendar_appointment_attributes)
-        *RedmineQboCalendar.hook_list(:qbo_calendar_appointment_attributes)
+        *RedmineQboCalendar.hook_list(:qbo_calendar_appointment_attributes),
+        # Custom fields (Administration › Custom fields › Appointments), by id
+        custom_field_values: {}
       )
 
   end

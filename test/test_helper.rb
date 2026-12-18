@@ -30,6 +30,8 @@ module QboCalendarTestHelper
       AppointmentEstimateIssue.delete_all
       AppointmentJournalDetail.delete_all
       AppointmentJournal.delete_all
+      CustomValue.where(customized_type: 'CustomerAppointment').delete_all
+      CustomerAppointmentCustomField.delete_all
       CustomerAppointment.delete_all
       Holiday.delete_all
       NoWorkWeek.delete_all

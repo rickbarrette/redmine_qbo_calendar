@@ -17,6 +17,11 @@ class CustomerAppointment < ActiveRecord::Base
   # Who added it (none for appointments added before this was kept); user is the technician
   belongs_to :author, class_name: 'User', optional: true
 
+  # Custom fields from Administration › Custom fields (CustomerAppointmentCustomField); see #available_custom_fields.
+  # Redmine adds acts_as_customizable to ApplicationRecord only, and this is an ActiveRecord::Base.
+  include Redmine::Acts::Customizable
+  acts_as_customizable
+
   # Its history: each save that changed something, oldest first (see #journalize_changes)
   has_many :journals, -> { sorted }, class_name: 'AppointmentJournal', dependent: :destroy
 
@@ -126,6 +131,11 @@ class CustomerAppointment < ActiveRecord::Base
     end
   end
 
+  # Redmine asks a customized object this when showing its custom values
+  def visible?(user = User.current)
+    user.allowed_to?(:view_customer_appointments, nil, global: true)
+  end
+
   def to_s
     subject
   end
@@ -162,6 +172,11 @@ class CustomerAppointment < ActiveRecord::Base
   # Columns that aren't kept in the history: bookkeeping, not what the appointment is
   NOT_JOURNALED = %w[id project_id author_id created_on updated_on].freeze
 
+  # Call-outs (an employee off work) have none, so a required field never stops one
+  def available_custom_fields
+    call_out? ? [] : super
+  end
+
   # The columns the history keeps: the appointment's own and the ones other plugins add (e.g. vehicle_id)
   def self.journaled_columns
     column_names - NOT_JOURNALED
@@ -184,19 +199,32 @@ class CustomerAppointment < ActiveRecord::Base
     self.author ||= User.current if User.current.logged?
   end
 
-  # One journal for the save, with a detail for each column that changed. Blank to blank (nil to '') isn't a change.
+  # One journal for the save, with a detail for each column and custom field that changed (custom fields as
+  # cf_<id>, a multiple field's values one per line). Blank to blank (nil to '') isn't a change.
   def journalize_changes
-    changes = saved_changes.slice(*self.class.journaled_columns).filter_map do |column, (before, after)|
-      before = self.class.journal_value(before)
-      after = self.class.journal_value(after)
+    changes = saved_changes.slice(*self.class.journaled_columns).map do |column, (before, after)|
+      [column, self.class.journal_value(before), self.class.journal_value(after)]
+    end
+    # Runs before the custom values are saved; each still knows its value before this change (value_was)
+    if custom_field_values_changed?
+      custom_field_values.each do |field_value|
+        changes << ["cf_#{field_value.custom_field_id}", custom_journal_value(field_value.value_was),
+                    custom_journal_value(field_value.value)]
+      end
+    end
+    changes = changes.filter_map do |key, before, after|
       next if before == after || (before.blank? && after.blank?)
 
-      { prop_key: column, old_value: before, value: after }
+      { prop_key: key, old_value: before, value: after }
     end
     return if changes.empty?
 
     journal = journals.create!(user: (User.current if User.current.logged?), created_on: Time.current)
     journal.details.create!(changes)
+  end
+
+  def custom_journal_value(value)
+    value.is_a?(Array) ? value.map(&:to_s).reject(&:blank?).sort.join("\n").presence : value.to_s.presence
   end
 
   def log(msg)

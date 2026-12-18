@@ -31,12 +31,15 @@ module AppointmentJournalsHelper
   end
 
   def appointment_journal_line(detail, appointment)
-    label = content_tag(:strong, appointment_journal_label(detail.prop_key, appointment))
-    # The description is long: just that it changed, like an issue's (without the diff)
-    return l(:text_journal_changed_no_detail, label: label).html_safe if detail.prop_key == 'description'
+    field = appointment_journal_custom_field(detail.prop_key)
+    label = content_tag(:strong, field ? field.name : appointment_journal_label(detail.prop_key, appointment))
+    # The description (and long text custom fields) are long: just that it changed, like an issue's (without the diff)
+    if detail.prop_key == 'description' || field&.field_format == 'text'
+      return l(:text_journal_changed_no_detail, label: label).html_safe
+    end
 
-    old_value = appointment_journal_value(detail.prop_key, detail.old_value)
-    value = appointment_journal_value(detail.prop_key, detail.value)
+    old_value = appointment_journal_value(detail.prop_key, detail.old_value, field)
+    value = appointment_journal_value(detail.prop_key, detail.value, field)
     old_value = content_tag(:i, old_value) if old_value.present?
     value = content_tag(:i, value) if value.present?
 
@@ -47,6 +50,16 @@ module AppointmentJournalsHelper
     else
       l(:text_journal_deleted, label: label, old: old_value).html_safe
     end
+  end
+
+  # The custom field a cf_<id> detail is about; a deleted one shows as "Custom field #id"
+  def appointment_journal_custom_field(key)
+    return nil unless key.start_with?('cf_')
+
+    @appointment_journal_custom_fields ||= {}
+    id = key.delete_prefix('cf_').to_i
+    @appointment_journal_custom_fields[id] ||=
+      CustomField.find_by(id: id) || CustomerAppointmentCustomField.new(name: "#{l(:label_custom_field)} ##{id}")
   end
 
   def appointment_journal_label(key, appointment)
@@ -61,7 +74,14 @@ module AppointmentJournalsHelper
   end
 
   # A kept value, readable; nil when there's none
-  def appointment_journal_value(key, value)
+  def appointment_journal_value(key, value, custom_field = nil)
+    # A custom field's value as the field shows it (a list's label, a date in the user's format, Yes/No...)
+    if custom_field
+      return nil if value.blank?
+
+      values = custom_field.multiple? ? value.split("\n") : [value]
+      return safe_join(values.map { |v| custom_field.persisted? ? format_value(v, custom_field).to_s : v }, ', ')
+    end
     # An appointment's type is blank, which still means something
     if key == 'event_type'
       return value == CustomerAppointment::CALL_OUT ? l(:label_call_out) : l(:label_appointment)

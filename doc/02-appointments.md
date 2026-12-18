@@ -16,6 +16,12 @@ Enter the **hours** of work and the **dates** the job takes. An appointment's ho
 
 To book only part of the job this time, tick **Partial estimate**. Then the hours can be lowered.
 
+## Your own fields
+
+An administrator can add fields to appointments under **Administration** › **Custom fields** › **New custom field** › **Appointments**, for example a bay number, a list of extras, or a *Keys dropped off* checkbox. They work like issue custom fields: any format Redmine offers (text, list, date, yes/no...), optionally required, with a default value.
+
+The fields show on the appointment form and page, and changes to them show in its **History**. Call-outs don't have them. A required field is only checked when the appointment is added or its fields are edited, so the status buttons still work on appointments added before the field existed.
+
 ## Status
 
 Each appointment has a status, such as scheduled or cancelled, shown by its color. An administrator sets up the list in the plugin's settings.

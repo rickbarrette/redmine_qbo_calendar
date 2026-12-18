@@ -145,6 +145,24 @@
         <% end %>
       </div>
     </div>
+
+    <%# Custom fields (Administration › Custom fields › Appointments) with a value, in two columns %>
+    <% custom_fields = [] %>
+    <% render_custom_field_values(@appointment) { |field, value| custom_fields << [field, value] } %>
+    <% if custom_fields.any? %>
+      <div class="splitcontent appointment-custom-fields">
+        <% custom_fields.each_slice((custom_fields.size + 1) / 2).zip(%w[splitcontentleft splitcontentright]) do |half, css| %>
+          <div class="<%= css %>">
+            <% half.each do |field, value| %>
+              <div class="attribute">
+                <div class="label"><%= field.name %>:</div>
+                <div class="value"><%= value %></div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
   <% if @appointment.description.present? %>
