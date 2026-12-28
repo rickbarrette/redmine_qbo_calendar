@@ -76,6 +76,20 @@ module RedmineQboCalendar
         new(key: key.to_s, name: key.to_s.humanize, color: UNKNOWN_COLOR, known: false)
     end
 
+    # The status an estimate's appointments get once all its parts are received (plugin setting); nil when it's off,
+    # or was removed from the statuses
+    def self.parts_received
+      key = (Setting.plugin_redmine_qbo_calendar || {})['parts_received_status']
+      all.detect { |s| s.key == key } if key.present?
+    end
+
+    # The keys of the statuses an appointment moves to it from (plugin setting), so one that's further along, e.g. In
+    # progress, stays as it is. The default status until others are picked.
+    def self.parts_received_from
+      chosen = Array((Setting.plugin_redmine_qbo_calendar || {})['parts_received_from']).reject(&:blank?)
+      (chosen & all.map(&:key)).presence || [default.key]
+    end
+
     # Moves the appointments of removed statuses ({ removed key => new key }), once the settings are saved.
     # Skipped when the old status is still set up or the new one isn't. Returns what was moved, for the notice
     # (names: the statuses' names before saving).

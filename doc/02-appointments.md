@@ -38,6 +38,8 @@ The fields show on the appointment form and page, and changes to them show in it
 
 Each appointment has a status, such as scheduled or cancelled, shown by its color. An administrator sets up the list in the plugin's settings.
 
+An administrator can also have a status set for you when the parts are in. When the last part on an estimate is marked **Received**, the estimate's upcoming appointments change to that status (for example, *Ready*), and a message on the estimate says so. Appointments that are already further along don't change. Unticking **Received** afterward doesn't change the appointment back.
+
 ## The appointment page
 
 The appointment page shows its details and the work orders already made from its estimate.

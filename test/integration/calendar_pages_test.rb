@@ -313,6 +313,21 @@ class CalendarPagesTest < Redmine::IntegrationTest
     assert_nil Setting.plugin_redmine_qbo_calendar['status_moves']
   end
 
+  def test_parts_received_settings
+    log_user('admin', 'admin')
+    get '/settings/plugin/redmine_qbo_calendar'
+    assert_select 'select#settings_parts_received_status option[selected]', 0
+    assert_select 'input[name=?][checked]', 'settings[parts_received_from][]', 1
+
+    post '/settings/plugin/redmine_qbo_calendar', params: { settings: { parts_received_status: 'Ready',
+                                                                        parts_received_from: %w[Scheduled Checked_In] } }
+    assert_equal 'Ready', RedmineQboCalendar::AppointmentStatus.parts_received.key
+    assert_equal %w[Scheduled Checked_In], RedmineQboCalendar::AppointmentStatus.parts_received_from
+    get '/settings/plugin/redmine_qbo_calendar'
+    assert_select 'select#settings_parts_received_status option[selected][value=Ready]'
+    assert_select 'input[name=?][checked]', 'settings[parts_received_from][]', 2
+  end
+
   # ---- other pages ----
 
   def test_customer_page_lists_upcoming_appointments

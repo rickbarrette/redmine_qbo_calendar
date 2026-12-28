@@ -106,6 +106,53 @@ class CalendarBillingHookTest < ActiveSupport::TestCase
     assert_empty render.call(nil)
   end
 
+  # ---- all of the estimate's parts received ----
+
+  def received(all: true)
+    @hook.qbo_estimate_part_received(estimate_id: @estimate.id.to_s, all_received: -> { @asked = true; all })
+  end
+
+  def test_parts_received_sets_the_status
+    done = create_appointment(date: Date.new(2026, 12, 2), estimate_id: @estimate.id, status: 'In_Progress')
+    past = create_appointment(date: Date.new(2026, 11, 5), estimate_id: @estimate.id)
+    other = create_appointment(date: Date.new(2026, 12, 3), estimate_id: create_estimate(id: 9502, doc_number: '1069').id)
+    with_calendar_settings('parts_received_status' => 'Ready') do
+      assert_nil received(all: false)
+      assert_equal 'Scheduled', @appointment.reload.status
+
+      # The person ticking can't edit, or even view, appointments
+      assert_nil received
+      assert_equal 'Ready', @appointment.reload.status
+      assert_equal User.find(2), @appointment.journals.last.user
+      assert_equal %w[In_Progress Scheduled Scheduled], [done, past, other].map { |a| a.reload.status }
+
+      # Nothing left to change: QuickBooks isn't read
+      @asked = false
+      assert_nil received
+      assert_not @asked
+    end
+  end
+
+  def test_parts_received_message_is_for_viewers
+    allow(:view_customer_appointments)
+    with_calendar_settings('parts_received_status' => 'Ready') do
+      assert_equal ['All parts are received: the appointment on 11/27/2026 is now Ready.'], received
+    end
+  end
+
+  def test_parts_received_from_the_chosen_statuses
+    @appointment.update_column(:status, 'Checked_In')
+    with_calendar_settings('parts_received_status' => 'Ready', 'parts_received_from' => ['Checked_In']) { received }
+    assert_equal 'Ready', @appointment.reload.status
+  end
+
+  def test_parts_received_off_or_status_removed
+    received
+    with_calendar_settings('parts_received_status' => 'Gone') { received }
+    assert_equal 'Scheduled', @appointment.reload.status
+    assert_nil @asked
+  end
+
   def test_create_issues_keeps_the_appointment
     assert_equal ['appointment_id'], @hook.qbo_billing_issue_carry_params
   end

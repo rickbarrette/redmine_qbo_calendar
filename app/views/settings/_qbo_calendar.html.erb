@@ -73,6 +73,28 @@
   <p><em class="info"><%= l(:text_call_outs_not_statuses) %></em></p>
 </fieldset>
 
+<fieldset class="box tabular">
+  <legend><%= l(:label_parts_received) %></legend>
+  <p>
+    <label for="settings_parts_received_status"><%= l(:label_parts_received_status) %></label>
+    <%= select_tag 'settings[parts_received_status]',
+                   options_for_select(statuses.map { |s| [s.name, s.key] }, RedmineQboCalendar::AppointmentStatus.parts_received&.key),
+                   id: 'settings_parts_received_status', include_blank: l(:label_parts_received_no_change) %>
+    <em class="info"><%= l(:text_parts_received_status) %></em>
+  </p>
+  <p>
+    <label><%= l(:label_parts_received_from) %></label>
+    <% statuses.each do |status| %>
+      <label class="block">
+        <%= check_box_tag 'settings[parts_received_from][]', status.key,
+                          RedmineQboCalendar::AppointmentStatus.parts_received_from.include?(status.key), id: nil %>
+        <%= status.name %>
+      </label>
+    <% end %>
+    <em class="info"><%= l(:text_parts_received_from) %></em>
+  </p>
+</fieldset>
+
 <%= javascript_tag do %>
   $(function () {
     var $body = $('#appointment-statuses');
