@@ -163,7 +163,7 @@ en:
       upcoming_appointments: "My Upcoming Appointments"
   # redmine_qbo parts sheet header stamp (the estimate's next appointment)
   # Appointments whose estimate's parts are all received (plugin settings)
-  label_parts_received: "When all parts are received"
+  label_calendar_parts_received: "When all parts are received"
   label_parts_received_status: "Set the appointment to"
   label_parts_received_no_change: "(don't change it)"
   text_parts_received_status: "When the last part on an estimate is marked Received, its upcoming appointments get this status. Labor and services don't count as parts. A status added above can be picked once it's saved."
