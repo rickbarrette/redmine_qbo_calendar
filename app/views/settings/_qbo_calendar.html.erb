@@ -95,6 +95,28 @@
   </p>
 </fieldset>
 
+<fieldset class="box tabular">
+  <legend><%= l(:label_issues_closed) %></legend>
+  <p>
+    <label for="settings_issues_closed_status"><%= l(:label_parts_received_status) %></label>
+    <%= select_tag 'settings[issues_closed_status]',
+                   options_for_select(statuses.map { |s| [s.name, s.key] }, RedmineQboCalendar::AppointmentStatus.issues_closed&.key),
+                   id: 'settings_issues_closed_status', include_blank: l(:label_parts_received_no_change) %>
+    <em class="info"><%= l(:text_issues_closed_status) %></em>
+  </p>
+  <p>
+    <label><%= l(:label_parts_received_from) %></label>
+    <% statuses.select(&:counts_hours?).each do |status| %>
+      <label class="block">
+        <%= check_box_tag 'settings[issues_closed_from][]', status.key,
+                          RedmineQboCalendar::AppointmentStatus.issues_closed_from.include?(status.key), id: nil %>
+        <%= status.name %>
+      </label>
+    <% end %>
+    <em class="info"><%= l(:text_issues_closed_from) %></em>
+  </p>
+</fieldset>
+
 <%= javascript_tag do %>
   $(function () {
     var $body = $('#appointment-statuses');

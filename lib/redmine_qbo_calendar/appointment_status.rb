@@ -90,6 +90,37 @@ module RedmineQboCalendar
       (chosen & all.map(&:key)).presence || [default.key]
     end
 
+    # The status an estimate's appointments get once all its issues are closed (plugin setting); nil when it's off, or
+    # was removed from the statuses
+    def self.issues_closed
+      key = (Setting.plugin_redmine_qbo_calendar || {})['issues_closed_status']
+      all.detect { |s| s.key == key } if key.present?
+    end
+
+    # The keys of the statuses an appointment moves to it from (plugin setting): every one that counts hours until
+    # others are picked, since the work is done whichever it was in. Never one like Cancelled.
+    def self.issues_closed_from
+      chosen = Array((Setting.plugin_redmine_qbo_calendar || {})['issues_closed_from']).reject(&:blank?)
+      counting = all.select(&:counts_hours?).map(&:key)
+      (chosen & counting).presence || counting
+    end
+
+    # Gives the appointments this status. Returns a message for each, notice_<event>_appointment or, when it couldn't
+    # be saved, warning_<event>_appointment; only for users who may view appointments (nil for others).
+    def apply_to(appointments, event)
+      messages = appointments.map do |appointment|
+        date = I18n.l(appointment.start_date)
+        if appointment.update(status: key)
+          I18n.t(:"notice_#{event}_appointment", date: date, status: name)
+        else
+          error = appointment.errors.full_messages.join(', ')
+          Rails.logger.warn "[redmine_qbo_calendar] Appointment #{appointment.id} not set to #{key}: #{error}"
+          I18n.t(:"warning_#{event}_appointment", date: date, status: name, error: error)
+        end
+      end
+      messages if User.current.allowed_to?(:view_customer_appointments, nil, global: true)
+    end
+
     # Moves the appointments of removed statuses ({ removed key => new key }), once the settings are saved.
     # Skipped when the old status is still set up or the new one isn't. Returns what was moved, for the notice
     # (names: the statuses' names before saving).

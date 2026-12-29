@@ -44,18 +44,7 @@ module RedmineQboCalendar
         # Reads the estimate from QuickBooks: only asked when there's an appointment to change
         return nil if appointments.empty? || !context[:all_received].call
 
-        messages = appointments.map do |appointment|
-          date = I18n.l(appointment.start_date)
-          if appointment.update(status: target.key)
-            I18n.t(:notice_parts_received_appointment, date: date, status: target.name)
-          else
-            Rails.logger.warn "[redmine_qbo_calendar] Appointment #{appointment.id} not set to #{target.key}: " \
-                              "#{appointment.errors.full_messages.join(', ')}"
-            I18n.t(:warning_parts_received_appointment, date: date, status: target.name,
-                                                        error: appointment.errors.full_messages.join(', '))
-          end
-        end
-        messages if User.current.allowed_to?(:view_customer_appointments, nil, global: true)
+        target.apply_to(appointments, :parts_received)
       end
 
       def self.next_appointment(estimate_id, today: User.current.today)

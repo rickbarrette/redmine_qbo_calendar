@@ -36,6 +36,7 @@ module RedmineQboCalendar
     Customer.prepend(RedmineQboCalendar::Patches::CustomerPatch)
     User.prepend(RedmineQboCalendar::Patches::UserPatch)
     Issue.prepend(RedmineQboCalendar::Patches::IssuePatch)
+    IssuesController.prepend(RedmineQboCalendar::Patches::IssuesControllerPatch)
     CalendarsController.prepend(RedmineQboCalendar::Patches::CalendarsControllerPatch)
     SettingsController.prepend(RedmineQboCalendar::Patches::SettingsControllerPatch)
     ApplicationHelper.prepend(RedmineQboCalendar::Patches::ApplicationHelperPatch)

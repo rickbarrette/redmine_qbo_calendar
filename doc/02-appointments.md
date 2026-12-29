@@ -40,6 +40,8 @@ Each appointment has a status, such as scheduled or cancelled, shown by its colo
 
 An administrator can also have a status set for you when the parts are in. When the last part on an estimate is marked **Received**, the estimate's upcoming appointments change to that status (for example, *Ready*), and a message on the estimate says so. Appointments that are already further along don't change. Unticking **Received** afterward doesn't change the appointment back.
 
+The same can be set up for when the work is done. When the last open work order on the estimate is closed, the estimate's appointments change to the status your administrator picked (for example, *Completed*), and a message on the work order says so. Cancelled appointments don't change, and neither does a **Partial estimate** appointment that's still ahead. Reopening a work order doesn't change the appointment back.
+
 ## The appointment page
 
 The appointment page shows its details and the work orders already made from its estimate.

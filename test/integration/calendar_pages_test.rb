@@ -328,6 +328,36 @@ class CalendarPagesTest < Redmine::IntegrationTest
     assert_select 'input[name=?][checked]', 'settings[parts_received_from][]', 2
   end
 
+  def test_issues_closed_settings
+    log_user('admin', 'admin')
+    get '/settings/plugin/redmine_qbo_calendar'
+    assert_select 'select#settings_issues_closed_status option[selected]', 0
+    # Every status but Cancelled, which isn't offered
+    assert_select 'input[name=?][checked]', 'settings[issues_closed_from][]', 5
+    assert_select 'input[name=?][value=Cancelled]', 'settings[issues_closed_from][]', 0
+
+    post '/settings/plugin/redmine_qbo_calendar', params: { settings: { issues_closed_status: 'Completed',
+                                                                        issues_closed_from: %w[In_Progress Ready] } }
+    get '/settings/plugin/redmine_qbo_calendar'
+    assert_select 'select#settings_issues_closed_status option[selected][value=Completed]'
+    assert_select 'input[name=?][checked]', 'settings[issues_closed_from][]', 2
+  end
+
+  def test_closing_the_last_issue_says_what_happened_to_the_appointment
+    estimate = create_estimate
+    appointment = create_appointment(estimate_id: estimate.id)
+    Issue.where(id: 1).update_all(estimate_id: estimate.id)
+    allow(:view_customer_appointments)
+    log_user('admin', 'admin')
+    statuses = RedmineQboCalendar::AppointmentStatus::DEFAULTS + [{ 'key' => 'Done', 'name' => 'Done <b>' }]
+    with_calendar_settings('statuses' => statuses, 'issues_closed_status' => 'Done') do
+      put '/issues/1', params: { issue: { status_id: 5 } }
+    end
+    assert_redirected_to '/issues/1'
+    assert_equal 'Done', appointment.reload.status
+    assert_match(/Successful update.*the appointment on 11\/23\/2026 is now Done &lt;b&gt;\./, flash[:notice])
+  end
+
   # ---- other pages ----
 
   def test_customer_page_lists_upcoming_appointments
