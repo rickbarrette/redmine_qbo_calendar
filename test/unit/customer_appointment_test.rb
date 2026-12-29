@@ -169,6 +169,23 @@ class CustomerAppointmentTest < ActiveSupport::TestCase
     assert_not AppointmentEstimateIssue.exists?(link.id)
   end
 
+  def test_issues_made_from_it_and_on_its_estimate
+    estimate = create_estimate
+    appointment = create_appointment(estimate_id: estimate.id)
+    made, on_estimate, both = Array.new(3) { Issue.generate!(project_id: 1) }
+    Issue.where(id: [on_estimate.id, both.id]).update_all(estimate_id: estimate.id)
+    [made, both].each { |issue| AppointmentEstimateIssue.create!(customer_appointment: appointment, issue: issue) }
+    assert_equal [made, on_estimate, both], appointment.issues.order(:id).to_a
+    assert_not AppointmentEstimateIssue.new(issue: on_estimate).valid?
+
+    appointment.update_columns(estimate_id: nil)
+    assert_equal [made, both], appointment.issues.order(:id).to_a
+
+    appointment.destroy
+    assert_equal 0, AppointmentEstimateIssue.count
+    assert Issue.exists?(made.id)
+  end
+
   def test_customers_and_users_have_appointments
     customer = create_customer
     appointment = create_appointment(customer_id: customer.id)

@@ -13,7 +13,7 @@ module RedmineQboCalendar
     module IssuePatch extend ActiveSupport::Concern
 
       prepended do
-        # Deleting an issue frees its estimate line so it can be created again
+        # The appointment it was made from (deleting the issue removes the link)
         has_one :appointment_estimate_issue, dependent: :delete
         has_one :customer_appointment, through: :appointment_estimate_issue
 
@@ -21,7 +21,7 @@ module RedmineQboCalendar
         after_update :complete_appointments, if: :just_closed?
       end
 
-      # What closing this issue did to its estimate's appointments, for the issue page's notice
+      # What closing this issue did to its appointments, for the issue page's notice
       attr_reader :appointment_messages
 
       private
@@ -30,20 +30,25 @@ module RedmineQboCalendar
         saved_change_to_status_id? && closed? && !IssueStatus.find_by(id: status_id_before_last_save)&.is_closed?
       end
 
-      # The last open issue on an estimate was closed: the estimate's appointments get the status in the plugin settings
-      # (e.g. Completed), if they're in one of the statuses it moves them from. Ones that are over count too, since work
-      # often finishes late. A partial estimate's appointment that hasn't started is a later visit, whose issues may not
-      # be made yet, so it's left alone. Whoever closed the issue needn't be allowed to edit appointments.
+      # An appointment's last open issue was closed (see CustomerAppointment#issues): this issue's appointments, the one
+      # it was made from and its estimate's, get the status in the plugin settings (e.g. Completed), if they're in one
+      # of the statuses it moves them from. Ones that are over count too, since work often finishes late. A partial
+      # estimate's appointment that hasn't started is a later visit, whose issues may not be made yet, so it's left
+      # alone. Whoever closed the issue needn't be allowed to edit appointments.
       def complete_appointments
         @appointment_messages = nil
-        return if estimate_id.blank?
+        made_from = appointment_estimate_issue&.customer_appointment_id
+        return if estimate_id.blank? && made_from.nil?
 
         target = RedmineQboCalendar::AppointmentStatus.issues_closed
-        return if target.nil? || Issue.open.exists?(estimate_id: estimate_id)
+        return if target.nil?
 
         from = RedmineQboCalendar::AppointmentStatus.issues_closed_from - [target.key]
-        appointments = CustomerAppointment.where(estimate_id: estimate_id, status: from).order(:date)
-                                          .reject { |a| a.partial_estimate? && a.start_date > User.current.today }
+        mine = CustomerAppointment.where(id: made_from)
+        mine = mine.or(CustomerAppointment.where(estimate_id: estimate_id)) if estimate_id.present?
+        appointments = mine.where(status: from).order(:date).reject do |a|
+          (a.partial_estimate? && a.start_date > User.current.today) || a.issues.open.exists?
+        end
         @appointment_messages = target.apply_to(appointments, :issues_closed)
       end
 

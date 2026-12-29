@@ -94,8 +94,8 @@ class CustomerAppointmentsController < ApplicationController
 
   def show
     @appointment = CustomerAppointment.find(params[:id])
-    # Issues linked to the appointment's estimate (made from it, or linked by hand)
-    @estimate_issues = @appointment.estimate_id ? Issue.visible.where(estimate_id: @appointment.estimate_id).order(:id).to_a : []
+    # Made with its New issue link, or linked to its estimate (made from it, or by hand)
+    @issues = @appointment.issues.visible.order(:id).to_a
   end
 
   def new

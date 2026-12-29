@@ -25,7 +25,9 @@ class CustomerAppointment < ActiveRecord::Base
   # Its history: each save that changed something, oldest first (see #journalize_changes)
   has_many :journals, -> { sorted }, class_name: 'AppointmentJournal', dependent: :destroy
 
-  # Issues created from this appointment's estimate lines
+  # Issues made from this appointment: with its New issue link, or (older ones) from its estimate's lines, which
+  # keep their row without the appointment. See #issues for all of its issues.
+  before_destroy { appointment_estimate_issues.where(line_id: nil).delete_all }
   has_many :appointment_estimate_issues, dependent: :nullify
   has_many :created_issues, through: :appointment_estimate_issues, source: :issue
 
@@ -79,6 +81,12 @@ class CustomerAppointment < ActiveRecord::Base
 
   def call_out?
     event_type == CALL_OUT
+  end
+
+  # Its issues: those made from it, and those linked to its estimate
+  def issues
+    made = Issue.where(id: appointment_estimate_issues.select(:issue_id))
+    estimate_id ? made.or(Issue.where(estimate_id: estimate_id)) : made
   end
 
   # This appointment's status from the settings; nil for call-outs, which have none. Kept for the status it was

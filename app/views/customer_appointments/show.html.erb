@@ -8,8 +8,9 @@
       <%= sprite_icon('history', l(:label_appointment_history)) %>
     <% end %>
   <% end %>
+  <%# The new issue is linked to this appointment (NewIssueHookListener) %>
   <% if !@appointment.call_out? && User.current.allowed_to?(:add_customer_appointments, nil, global: true) %>
-    <%= link_to new_issue_path(issue: { customer_id: @appointment.customer_id, estimate_id: @appointment.estimate_id }.compact.merge(RedmineQboCalendar.hook_hash(:qbo_calendar_new_issue_params, appointment: @appointment))), target: :_blank, class: 'icon' do %>
+    <%= link_to new_issue_path(appointment_id: @appointment.id, issue: { customer_id: @appointment.customer_id, estimate_id: @appointment.estimate_id }.compact.merge(RedmineQboCalendar.hook_hash(:qbo_calendar_new_issue_params, appointment: @appointment))), target: :_blank, class: 'icon' do %>
       <%= sprite_icon('add', l(:label_new_issue)) %>
     <% end %>
   <% end %>
@@ -176,9 +177,9 @@
   <% end %>
 </div>
 
-<% if @appointment.estimate %>
-  <h3><%= l(:label_estimate_issues, estimate: @appointment.estimate.doc_number) %></h3>
-  <%= render partial: 'issues/list_simple', locals: { issues: @estimate_issues } %>
+<% if @appointment.estimate || @issues.any? %>
+  <h3><%= l(:label_issue_plural) %></h3>
+  <%= render partial: 'issues/list_simple', locals: { issues: @issues } %>
 <% end %>
 
 <%= call_hook :show_customer_appointment, { appointment: @appointment } %>

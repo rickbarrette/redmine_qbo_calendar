@@ -1,0 +1,9 @@
+<%# The new issue form, opened from an appointment: says which, and keeps it when the form is redrawn or sent %>
+<% if (appointment = RedmineQboCalendar::Hooks::NewIssueHookListener.appointment_for(issue, params)) %>
+  <p>
+    <label><%= l(:label_appointment) %></label>
+    <%= link_to appointment.subject, customer_appointment_path(appointment), target: :_blank %>
+    (<%= format_time(appointment.date) %>)
+    <%= hidden_field_tag 'appointment_id', appointment.id, id: nil %>
+  </p>
+<% end %>

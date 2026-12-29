@@ -86,7 +86,6 @@ en:
   field_partial_estimate: "Partial estimate"
   label_partial_estimate: "partial estimate"
   text_partial_estimate: "Only part of the estimate this time: the hours may be less than its labor hours"
-  label_estimate_issues: "Issues for estimate #%{estimate}"
 
   # Call-outs: an employee off work, shown on the calendar (not a customer appointment)
   label_call_out: "Call-out"
@@ -174,7 +173,7 @@ en:
   warning_parts_received_appointment: "All parts are received, but the appointment on %{date} couldn't be set to %{status}: %{error}"
   # Appointments whose estimate's issues are all closed (plugin settings)
   label_issues_closed: "When all issues are completed"
-  text_issues_closed_status: "When the last open issue on an estimate is closed, the estimate's appointments get this status. A status added above can be picked once it's saved."
+  text_issues_closed_status: "When an appointment's last open issue is closed (one made from it, or on its estimate), the appointment gets this status. A status added above can be picked once it's saved."
   text_issues_closed_from: "Appointments in any other status are left alone. With none ticked, it's all of these."
   notice_issues_closed_appointment: "All issues are completed: the appointment on %{date} is now %{status}."
   warning_issues_closed_appointment: "All issues are completed, but the appointment on %{date} couldn't be set to %{status}: %{error}"

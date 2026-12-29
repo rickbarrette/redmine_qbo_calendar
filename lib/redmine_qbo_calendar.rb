@@ -53,6 +53,7 @@ module RedmineQboCalendar
     RedmineQboCalendar::Hooks::CustomerShowHookListener
     RedmineQboCalendar::Hooks::BillingHookListener
     RedmineQboCalendar::Hooks::DocsHookListener
+    RedmineQboCalendar::Hooks::NewIssueHookListener
 
     # My page: Redmine finds the Upcoming appointments block itself, from app/views/my/blocks, and labels it
     # my.blocks.upcoming_appointments (config/locales)

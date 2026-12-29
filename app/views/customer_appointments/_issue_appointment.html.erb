@@ -1,0 +1,7 @@
+<%# The appointment an issue was made from, on the issue's page %>
+<% if (appointment = issue.customer_appointment) && User.current.allowed_to?(:view_customer_appointments, nil, global: true) %>
+  <div class="customer_appointment attribute">
+    <div class="label"><span><%= l(:label_appointment) %></span>:</div>
+    <div class="value"><%= link_to format_time(appointment.date), customer_appointment_path(appointment), title: appointment.subject %></div>
+  </div>
+<% end %>

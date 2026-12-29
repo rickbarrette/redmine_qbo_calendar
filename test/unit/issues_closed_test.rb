@@ -84,6 +84,30 @@ class IssuesClosedTest < ActiveSupport::TestCase
     assert_equal 'In_Progress', @appointment.reload.status
   end
 
+  def test_issues_made_from_an_appointment_without_an_estimate
+    Issue.where(id: [1, 2]).update_all(estimate_id: nil)
+    @appointment.update_columns(estimate_id: nil)
+    @issues.each { |issue| AppointmentEstimateIssue.create!(customer_appointment: @appointment, issue: issue) }
+    with_calendar_settings('issues_closed_status' => 'Completed') do
+      close(@issues.first)
+      assert_equal 'In_Progress', @appointment.reload.status
+      close(@issues.last)
+    end
+    assert_equal 'Completed', @appointment.reload.status
+  end
+
+  # The appointment's own issue is still open when its estimate's are done
+  def test_estimate_issues_and_made_issues_both_count
+    Issue.where(id: 2).update_all(estimate_id: nil)
+    AppointmentEstimateIssue.create!(customer_appointment: @appointment, issue: @issues.last)
+    with_calendar_settings('issues_closed_status' => 'Completed') do
+      close(@issues.first)
+      assert_equal 'In_Progress', @appointment.reload.status
+      close(@issues.last)
+    end
+    assert_equal 'Completed', @appointment.reload.status
+  end
+
   def test_issues_without_an_estimate_are_ignored
     Issue.where(id: [1, 2]).update_all(estimate_id: nil)
     assert_nil close_all.appointment_messages

@@ -8,13 +8,14 @@
 #
 #THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-# Link between a QBO estimate line and the issue created from it.
+# An issue made from an appointment: with its New issue link (no estimate line), or, before redmine_qbo kept those
+# itself, from a line of its estimate.
 class AppointmentEstimateIssue < ActiveRecord::Base
   belongs_to :customer_appointment, optional: true
   belongs_to :issue
 
-  validates :estimate_id, :line_id, presence: true
-  validates :line_id, uniqueness: { scope: :estimate_id }
+  validates :estimate_id, :line_id, presence: true, unless: :customer_appointment
+  validates :line_id, uniqueness: { scope: :estimate_id }, allow_nil: true
 
   before_create { self.created_on ||= Time.current }
 end

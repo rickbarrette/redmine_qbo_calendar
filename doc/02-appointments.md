@@ -40,18 +40,18 @@ Each appointment has a status, such as scheduled or cancelled, shown by its colo
 
 An administrator can also have a status set for you when the parts are in. When the last part on an estimate is marked **Received**, the estimate's upcoming appointments change to that status (for example, *Ready*), and a message on the estimate says so. Appointments that are already further along don't change. Unticking **Received** afterward doesn't change the appointment back.
 
-The same can be set up for when the work is done. When the last open work order on the estimate is closed, the estimate's appointments change to the status your administrator picked (for example, *Completed*), and a message on the work order says so. Cancelled appointments don't change, and neither does a **Partial estimate** appointment that's still ahead. Reopening a work order doesn't change the appointment back.
+The same can be set up for when the work is done. When an appointment's last open work order is closed (one on its estimate, or made with **New issue**), the appointment changes to the status your administrator picked (for example, *Completed*), and a message on the work order says so. Cancelled appointments don't change, and neither does a **Partial estimate** appointment that's still ahead. Reopening a work order doesn't change the appointment back.
 
 ## The appointment page
 
-The appointment page shows its details and the work orders already made from its estimate.
+The appointment page shows its details and its work orders: the ones on its estimate, and the ones made with **New issue**.
 
 Under the status buttons it says who added the appointment and when. Appointments added before December 2026 don't show this.
 
 At the bottom, **History** lists every change: who made it, when, and what changed (for example, *Status changed from Scheduled to Ready*, or a new date or technician). It counts changes from the edit form, the status buttons and the calendar's right-click menu. A changed description shows as *Description updated*, without the old text.
 
 * **Create Issues from Estimate** opens the [Create issues](doc:qbo/issues-from-estimates) page. The new work orders get the appointment's dates and technician.
-* **New issue** starts a single work order with the appointment's details.
+* **New issue** starts a single work order with the appointment's details. The work order is linked to the appointment, even without an estimate: the appointment lists it, and the work order shows the appointment.
 
 ## Past appointments
 
