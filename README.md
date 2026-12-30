@@ -138,7 +138,7 @@ Administrators can manage the holiday calendar to prevent appointments from bein
     * Go to Administration -> Holidays (or the corresponding holidays menu item).
     * Fixed Holidays: Set specific dates (e.g., December 25th) that recur annually or apply to a single year.
     * Dynamic Holidays: Configure rules for floating holidays (e.g., the 1st Monday of September).
-    * Validation: The system automatically blocks appointment creation on standard weekends, non-working days, and defined holidays.
+    * Validation: The system automatically blocks appointment creation on standard weekends, non-working days, and defined holidays. An appointment already on a day that becomes a holiday can still be edited; the day is only checked when the appointment is moved.
 
 3. Permissions & Global Access
 Appointment permissions are configured globally to apply system-wide:

@@ -18,7 +18,7 @@ To see what else is booked, click **Show calendar** next to the date. One week o
 
 The calendar stays open the next time you add or edit an appointment on that computer, until you click **Hide calendar**.
 
-Give it a short subject, so it's easy to spot on the calendar. Appointments can't be booked on holidays or non-working days.
+Give it a short subject, so it's easy to spot on the calendar. Appointments can't be booked on holidays or non-working days. If a day becomes a holiday later, appointments already on it stay, and you can still edit or finish them.
 
 ## Hours, days and the estimate
 
