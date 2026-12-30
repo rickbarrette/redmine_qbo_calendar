@@ -104,7 +104,8 @@ class CustomerAppointmentsController < ApplicationController
     # The calendar's "call-out" link makes an employee's call-out instead of a customer appointment
     @appointment.event_type = CustomerAppointment::CALL_OUT if params[:event_type] == CustomerAppointment::CALL_OUT
     @appointment.status = RedmineQboCalendar::AppointmentStatus.default.key unless @appointment.call_out?
-    @appointment.date = (params[:start_date].to_date + 9.hours) if params[:start_date].present?
+    start_date = params[:start_date].to_s.to_date rescue nil # rubocop:disable Style/RescueModifier
+    @appointment.date = start_date + 9.hours if start_date
     @appointment.customer_id = params[:customer_id] if params[:customer_id].present?
     prefill_estimate
     # Other plugins fill in their own fields from the link's params (e.g. the vehicle ticked on a customer page)

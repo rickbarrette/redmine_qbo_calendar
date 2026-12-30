@@ -303,6 +303,8 @@ class CustomerAppointment < ActiveRecord::Base
   # Validates that the appointment date does not land on a weekend or holiday
   def validate_working_day
     return if date.blank?
+    # Only when it's moved: one already on a day made a holiday since can still be finished or edited
+    return if persisted? && date_in_database&.to_date == date.to_date
 
     target_date = date.to_date
     non_working_days = Setting.non_working_week_days || []

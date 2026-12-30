@@ -23,7 +23,7 @@ module RedmineQboCalendar
         return if moves.blank?
 
         moved = RedmineQboCalendar::AppointmentStatus.move_appointments(moves.permit!.to_h, names: names)
-        flash[:notice] = [flash[:notice], *moved.map { |m| l(:notice_appointments_moved, **m) }].compact.join(' ') if moved.any?
+        flash[:notice] = [flash[:notice], *moved.map { |m| ERB::Util.h(l(:notice_appointments_moved, **m)) }].compact.join(' ') if moved.any?
       end
 
     end

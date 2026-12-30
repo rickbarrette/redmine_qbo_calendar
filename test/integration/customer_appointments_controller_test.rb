@@ -503,4 +503,10 @@ class CustomerAppointmentsControllerTest < Redmine::IntegrationTest
     # Days gone by can't be picked
     assert_equal %w[2026-11-20], css_select('[data-pick]').map { |b| b['data-pick'] }
   end
+
+  def test_new_with_an_unusable_date
+    login(:view_customer_appointments, :add_customer_appointments)
+    get '/customer_appointments/new', params: { start_date: 'someday' }
+    assert_response :success
+  end
 end

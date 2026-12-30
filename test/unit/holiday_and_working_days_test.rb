@@ -91,4 +91,15 @@ class HolidayAndWorkingDaysTest < ActiveSupport::TestCase
     NoWorkWeek.unflag!(Date.new(2026, 11, 27))
     assert_not NoWorkWeek.exists?(week_start: MONDAY)
   end
+
+  def test_an_appointment_on_a_day_made_a_holiday_since_can_still_be_edited
+    appointment = create_appointment(date: Time.zone.local(2026, 11, 25, 9))
+    create_holiday('Day off', exact_date: Date.new(2026, 11, 25))
+    appointment = CustomerAppointment.find(appointment.id)
+    appointment.notes = 'Changed' if appointment.respond_to?(:notes=)
+    assert appointment.valid?, appointment.errors.full_messages.to_s
+    appointment.date = Time.zone.local(2026, 11, 26, 9)
+    create_holiday
+    assert_not appointment.valid?
+  end
 end
